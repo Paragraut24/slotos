@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { MotionConfig, motion } from 'motion/react';
-import { STORAGE_KEY } from './constants/schedule';
+import { STORAGE_KEY, countMemberBusy } from './constants/schedule';
 import { downloadIcsFile } from './engine/icsExport';
 import { AppHeader } from './components/app/AppHeader';
 import { InsightsPanel, type InsightsTabKey } from './components/app/InsightsPanel';
@@ -100,6 +100,31 @@ export function App() {
     null;
 
   const requiredCount = store.members.length - store.optionalMemberIds.length;
+  const tourSignals = useMemo(() => {
+    const totalBusyCount = store.members.reduce((sum, member) => {
+      const counts = countMemberBusy(member);
+      return sum + counts.lecture + counts.lab;
+    }, 0);
+    return {
+      activeMemberId: store.activeMemberId,
+      membersCount: store.members.length,
+      optionalCount: store.optionalMemberIds.length,
+      memberNamesKey: store.members.map((m) => m.name).join('|'),
+      totalBusyCount,
+      viewMode: store.viewMode,
+      duration: store.duration,
+      selectedWindowKey: `${store.selectedWindow.day}-${store.selectedWindow.startHour}`,
+      insightsTab,
+    };
+  }, [
+    store.members,
+    store.activeMemberId,
+    store.optionalMemberIds.length,
+    store.viewMode,
+    store.duration,
+    store.selectedWindow,
+    insightsTab,
+  ]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -210,8 +235,10 @@ export function App() {
                   onSelectMember={store.setActiveMemberId}
                   onEditMemberSchedule={(id) => {
                     store.setActiveMemberId(id);
-                    store.setViewMode('edit');
-                    setMobilePane('grid');
+                    if (!guideOpen) {
+                      store.setViewMode('edit');
+                      setMobilePane('grid');
+                    }
                   }}
                   onAddMember={store.addMember}
                   onRemoveMember={store.removeMember}
@@ -239,8 +266,10 @@ export function App() {
                   onEndPaint={store.endPaintStroke}
                   onSelectWindow={(ref) => {
                     store.setSelectedWindow(ref);
-                    setInsightsTab('inspector');
-                    setMobilePane('insights');
+                    if (!guideOpen) {
+                      setInsightsTab('inspector');
+                      setMobilePane('insights');
+                    }
                   }}
                 />
               </div>
@@ -293,12 +322,15 @@ export function App() {
           />
 
           <OnboardingModal
-            isOpen={guideOpen}
+            isOpen={guideOpen && !aiModalOpen && !shareModalOpen}
             onClose={closeGuide}
             onLoadDemo={() => {
               store.loadDemoSquad();
               setInsightsTab('ranked');
             }}
+            signals={tourSignals}
+            onChangeView={store.setViewMode}
+            onChangeMobilePane={setMobilePane}
           />
         </motion.div>
       )}

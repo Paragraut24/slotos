@@ -1,4 +1,4 @@
-import { IconArrowRight, IconCalendar } from '../ui/Icons';
+import { IconArrowRight, SlotOsLogo } from '../ui/Icons';
 import { MiniHeatmapDemo } from './MiniHeatmapDemo';
 
 interface LandingPageProps {
@@ -35,8 +35,8 @@ export function LandingPage({
         <div className="nb-panel p-5 sm:p-8 flex flex-col gap-8">
           <header className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5E4DE]">
             <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-[5px] border-2 border-[#111111] shadow-[2px_2px_0_#111111] bg-[#059669] text-[#FFFFFF] flex items-center justify-center">
-                <IconCalendar size={16} />
+              <span className="shrink-0 flex items-center">
+                <SlotOsLogo size={32} />
               </span>
               <span className="font-display text-lg font-bold">SlotOS</span>
             </div>

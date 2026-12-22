@@ -90,7 +90,7 @@ export function TeamRoster({
         <span>Import Timetable</span>
       </button>
 
-      <div className="nb-subpanel p-3 flex flex-col gap-2">
+      <div data-tour="roster" className="nb-subpanel p-3 flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <span className="font-display text-xs font-bold uppercase tracking-wider">
             Team Calendars

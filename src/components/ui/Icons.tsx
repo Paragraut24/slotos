@@ -16,6 +16,28 @@ const baseProps = (size: number, className: string) => ({
   'aria-hidden': true,
 });
 
+export const SlotOsLogo = ({ size = 32, className = '' }: IconProps) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width={size}
+    height={size}
+    viewBox="0 0 32 32"
+    shapeRendering="crispEdges"
+    className={className}
+    role="img"
+    aria-label="SlotOS logo"
+  >
+    <rect x="5" y="5" width="24" height="24" fill="#111111" />
+    <rect x="3" y="3" width="24" height="24" fill="#ffffff" stroke="#111111" strokeWidth="2" />
+    <rect x="7" y="7" width="16" height="4" fill="#111111" />
+    <rect x="7" y="11" width="5" height="3" fill="#555552" />
+    <rect x="7" y="13" width="16" height="4" fill="#059669" />
+    <rect x="18" y="14" width="3" height="2" fill="#ecfdf5" />
+    <rect x="18" y="17" width="5" height="3" fill="#555552" />
+    <rect x="7" y="19" width="16" height="4" fill="#111111" />
+  </svg>
+);
+
 export const IconCalendar = ({ size = 16, className = '' }: IconProps) => (
   <svg {...baseProps(size, className)}>
     <rect x="3" y="4" width="18" height="18" rx="2" />

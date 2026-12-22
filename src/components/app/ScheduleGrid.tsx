@@ -362,5 +362,9 @@ export function ScheduleGrid({
     </div>
   );
 
-  return <main className="min-w-0">{viewMode === 'edit' ? renderEventBlocksView() : renderOverlayView()}</main>;
+  return (
+    <main data-tour="grid" className="min-w-0">
+      {viewMode === 'edit' ? renderEventBlocksView() : renderOverlayView()}
+    </main>
+  );
 }

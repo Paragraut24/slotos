@@ -1,12 +1,12 @@
 import { MEETING_DURATIONS } from '../../constants/schedule';
 import type { MeetingDuration, ViewMode } from '../../types/schedule';
 import {
-  IconCalendar,
   IconInfo,
   IconLink,
   IconRedo,
   IconUndo,
   IconUsers,
+  SlotOsLogo,
 } from '../ui/Icons';
 
 interface AppHeaderProps {
@@ -47,8 +47,8 @@ export function AppHeader({
           title="Back to landing page"
           className="flex items-center gap-2.5 cursor-pointer group"
         >
-          <span className="w-8 h-8 rounded-[5px] border-2 border-[#111111] shadow-[2px_2px_0_#111111] bg-[#059669] text-[#FFFFFF] flex items-center justify-center group-hover:-translate-x-px group-hover:-translate-y-px transition-transform">
-            <IconCalendar size={16} />
+          <span className="shrink-0 flex items-center group-hover:-translate-x-px group-hover:-translate-y-px transition-transform">
+            <SlotOsLogo size={32} />
           </span>
           <div className="text-left">
             <div className="font-display text-base font-bold leading-none">SlotOS</div>
@@ -60,47 +60,52 @@ export function AppHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1" aria-label="Meeting duration">
-          {MEETING_DURATIONS.map((d) => (
+        <div
+          data-tour="view-controls"
+          className="flex flex-wrap items-center gap-2 rounded-[6px]"
+        >
+          <div className="flex items-center gap-1" aria-label="Meeting duration">
+            {MEETING_DURATIONS.map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => onChangeDuration(d)}
+                className={`nb-btn px-2.5 py-1 text-xs ${
+                  duration === d ? 'nb-btn-ink' : ''
+                }`}
+              >
+                {d}h
+              </button>
+            ))}
+          </div>
+
+          <div
+            className="flex items-center p-0.5 bg-[#F0EFEA] border-2 border-[#111111] rounded-[5px]"
+            aria-label="Calendar mode"
+          >
             <button
-              key={d}
               type="button"
-              onClick={() => onChangeDuration(d)}
-              className={`nb-btn px-2.5 py-1 text-xs ${
-                duration === d ? 'nb-btn-ink' : ''
+              onClick={() => onChangeView('edit')}
+              className={`px-3 py-1 text-xs font-semibold rounded-[3px] cursor-pointer ${
+                viewMode === 'edit'
+                  ? 'bg-[#111111] text-[#FFFFFF]'
+                  : 'text-[#555552] hover:text-[#111111]'
               }`}
             >
-              {d}h
+              Schedule
             </button>
-          ))}
-        </div>
-
-        <div
-          className="flex items-center p-0.5 bg-[#F0EFEA] border-2 border-[#111111] rounded-[5px]"
-          aria-label="Calendar mode"
-        >
-          <button
-            type="button"
-            onClick={() => onChangeView('edit')}
-            className={`px-3 py-1 text-xs font-semibold rounded-[3px] cursor-pointer ${
-              viewMode === 'edit'
-                ? 'bg-[#111111] text-[#FFFFFF]'
-                : 'text-[#555552] hover:text-[#111111]'
-            }`}
-          >
-            Schedule
-          </button>
-          <button
-            type="button"
-            onClick={() => onChangeView('heatmap')}
-            className={`px-3 py-1 text-xs font-semibold rounded-[3px] cursor-pointer ${
-              viewMode === 'heatmap'
-                ? 'bg-[#111111] text-[#FFFFFF]'
-                : 'text-[#555552] hover:text-[#111111]'
-            }`}
-          >
-            Find a Time
-          </button>
+            <button
+              type="button"
+              onClick={() => onChangeView('heatmap')}
+              className={`px-3 py-1 text-xs font-semibold rounded-[3px] cursor-pointer ${
+                viewMode === 'heatmap'
+                  ? 'bg-[#111111] text-[#FFFFFF]'
+                  : 'text-[#555552] hover:text-[#111111]'
+              }`}
+            >
+              Find a Time
+            </button>
+          </div>
         </div>
 
         <div className="hidden md:flex items-center gap-1">

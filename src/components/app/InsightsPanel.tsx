@@ -40,7 +40,10 @@ export function InsightsPanel({
   hasExportSlot,
 }: InsightsPanelProps) {
   return (
-    <aside className="nb-subpanel p-3 flex flex-col gap-3 max-h-[600px]">
+    <aside
+      data-tour="insights"
+      className="nb-subpanel p-3 flex flex-col gap-3 max-h-[600px]"
+    >
       <div className="grid grid-cols-3 gap-1 p-1 rounded-[5px] bg-[#F0EFEA] border-[1.5px] border-[#111111]">
         {(
           [
