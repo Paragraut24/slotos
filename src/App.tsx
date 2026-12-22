@@ -36,6 +36,7 @@ export function App() {
   const [guideOpen, setGuideOpen] = useState(false);
   const [showTipBar, setShowTipBar] = useState(true);
   const [exportSlotOverride, setExportSlotOverride] = useState<CandidateWindow | null>(null);
+  const [bestRankIdx, setBestRankIdx] = useState(0);
 
   const hasSavedSession = useMemo(() => {
     try {
@@ -48,6 +49,7 @@ export function App() {
   const enterWorkspace = (opts: { demo?: boolean; mode?: ViewMode }) => {
     if (opts.demo) {
       store.loadDemoSquad();
+      setBestRankIdx(0);
       setInsightsTab('ranked');
     }
     if (opts.mode) {
@@ -70,6 +72,13 @@ export function App() {
 
   const handleSelectSlot = (slot: CandidateWindow) => {
     store.setSelectedWindow({ day: slot.day, startHour: slot.startHour });
+    const rankedMatchIdx = store.rankedSlots.findIndex((s) => s.id === slot.id);
+    if (rankedMatchIdx >= 0) {
+      setBestRankIdx(rankedMatchIdx);
+    } else {
+      const nearMatchIdx = store.almostFreeSlots.findIndex((s) => s.id === slot.id);
+      if (nearMatchIdx >= 0) setBestRankIdx(nearMatchIdx);
+    }
   };
 
   const handleQuickExport = (slot: CandidateWindow) => {
@@ -82,6 +91,22 @@ export function App() {
     store.toggleOptionalMember(memberId);
     store.setSelectedWindow({ day: slot.day, startHour: slot.startHour });
     setInsightsTab('ranked');
+  };
+
+  const usingNearFallback = store.rankedSlots.length === 0 && store.almostFreeSlots.length > 0;
+  const bestPool = usingNearFallback ? store.almostFreeSlots : store.rankedSlots;
+  const safeBestIdx = bestPool.length > 0 ? bestRankIdx % bestPool.length : 0;
+  const highlightedBestSlot = bestPool[safeBestIdx] ?? null;
+  const bestSlotRankLabel =
+    bestPool.length > 0 ? `#${safeBestIdx + 1}/${bestPool.length}` : '';
+
+  const handleNextBestTime = () => {
+    if (bestPool.length === 0) return;
+    const nextIdx = (safeBestIdx + 1) % bestPool.length;
+    const nextSlot = bestPool[nextIdx];
+    setBestRankIdx(nextIdx);
+    store.setSelectedWindow({ day: nextSlot.day, startHour: nextSlot.startHour });
+    setInsightsTab(usingNearFallback ? 'almost' : 'ranked');
   };
 
   const bestSlot = store.rankedSlots[0] ?? null;
@@ -156,13 +181,20 @@ export function App() {
               viewMode={store.viewMode}
               canUndo={store.canUndo}
               canRedo={store.canRedo}
+              hasNextBest={bestPool.length > 0}
+              bestSlotRankLabel={bestSlotRankLabel}
+              onNextBestTime={handleNextBestTime}
               onBackToLanding={() => setScreen('landing')}
-              onChangeDuration={store.setDuration}
+              onChangeDuration={(d) => {
+                setBestRankIdx(0);
+                store.setDuration(d);
+              }}
               onChangeView={store.setViewMode}
               onUndo={store.undo}
               onRedo={store.redo}
               onLoadDemo={() => {
                 store.loadDemoSquad();
+                setBestRankIdx(0);
                 setInsightsTab('ranked');
               }}
               onOpenShare={() => {
@@ -255,7 +287,9 @@ export function App() {
                   viewMode={store.viewMode}
                   activeMember={store.activeMember}
                   requiredCount={requiredCount}
-                  bestSlot={bestSlot}
+                  bestSlot={highlightedBestSlot}
+                  bestSlotRank={safeBestIdx + 1}
+                  isNearBestSlot={usingNearFallback}
                   brush={store.brush}
                   duration={store.duration}
                   heatmap={store.heatmap}
@@ -302,6 +336,9 @@ export function App() {
                     }
                   }}
                   hasExportSlot={Boolean(activeExportSlot)}
+                  hasNextBest={bestPool.length > 0}
+                  activeBestLabel={bestSlotRankLabel}
+                  onNextBestTime={handleNextBestTime}
                 />
               </div>
             </div>

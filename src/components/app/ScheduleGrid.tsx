@@ -30,6 +30,8 @@ interface ScheduleGridProps {
   activeMember: TeamMember;
   requiredCount: number;
   bestSlot: CandidateWindow | null;
+  bestSlotRank?: number;
+  isNearBestSlot?: boolean;
   brush: BrushType;
   duration: MeetingDuration;
   heatmap: HeatmapCell[];
@@ -48,6 +50,8 @@ export function ScheduleGrid({
   activeMember,
   requiredCount,
   bestSlot,
+  bestSlotRank = 1,
+  isNearBestSlot = false,
   brush,
   duration,
   heatmap,
@@ -231,15 +235,25 @@ export function ScheduleGrid({
                         e.stopPropagation();
                         onSelectWindow({ day: bestSlot.day, startHour: bestSlot.startHour });
                       }}
-                      className="absolute left-1 right-1 rounded-[4px] border-2 border-dashed border-[#059669] bg-[#ECFDF5]/95 text-[#065F46] px-1.5 py-0.5 text-left cursor-pointer z-10 overflow-hidden"
+                      className={`absolute left-1 right-1 rounded-[4px] border-2 border-dashed px-1.5 py-0.5 text-left cursor-pointer z-10 overflow-hidden ${
+                        isNearBestSlot
+                          ? 'border-[#CA8A04] bg-[#FEFCE8]/95 text-[#854D0E]'
+                          : 'border-[#059669] bg-[#ECFDF5]/95 text-[#065F46]'
+                      }`}
                       style={{
                         top: (bestSlot.startHour - 8) * ROW_H + 2,
                         height: duration * ROW_H - 4,
                       }}
                     >
                       <div className="text-[10px] font-bold flex items-center gap-1 leading-tight">
-                        <IconCheck size={11} />
-                        <span className="truncate">Best Team Slot</span>
+                        {isNearBestSlot ? <IconFlag size={10} /> : <IconCheck size={11} />}
+                        <span className="truncate">
+                          {isNearBestSlot
+                            ? `Near Slot #${bestSlotRank}`
+                            : bestSlotRank === 1
+                              ? 'Best Team Slot'
+                              : `Next Best #${bestSlotRank}`}
+                        </span>
                       </div>
                       <div className="text-[10px] font-mono-num font-semibold">
                         {bestSlot.staminaScore}/100 {bestSlot.tier}

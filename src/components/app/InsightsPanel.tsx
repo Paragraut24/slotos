@@ -1,5 +1,5 @@
 import type { CandidateWindow, ClashDetail, SelectedWindowRef } from '../../types/schedule';
-import { IconDownload, IconLink } from '../ui/Icons';
+import { IconArrowRight, IconDownload, IconLink } from '../ui/Icons';
 import { AlmostFreeTab } from './AlmostFreeTab';
 import { ClashInspectorTab } from './ClashInspectorTab';
 import { RankedSlotsTab } from './RankedSlotsTab';
@@ -21,6 +21,9 @@ interface InsightsPanelProps {
   onOpenShare: () => void;
   onDownloadBest: () => void;
   hasExportSlot: boolean;
+  hasNextBest: boolean;
+  activeBestLabel: string;
+  onNextBestTime: () => void;
 }
 
 export function InsightsPanel({
@@ -38,6 +41,9 @@ export function InsightsPanel({
   onOpenShare,
   onDownloadBest,
   hasExportSlot,
+  hasNextBest,
+  activeBestLabel,
+  onNextBestTime,
 }: InsightsPanelProps) {
   return (
     <aside
@@ -66,6 +72,18 @@ export function InsightsPanel({
           </button>
         ))}
       </div>
+
+      <button
+        type="button"
+        disabled={!hasNextBest}
+        onClick={onNextBestTime}
+        className="nb-btn nb-btn-primary w-full py-2 px-3 text-xs flex items-center justify-between gap-2"
+      >
+        <span className="truncate font-bold">
+          {activeBestLabel ? `Next Best (${activeBestLabel})` : 'Next Best Time'}
+        </span>
+        <IconArrowRight size={14} className="shrink-0" />
+      </button>
 
       <div className="flex-1 min-h-0 overflow-y-auto nb-scroll pr-0.5">
         {activeTab === 'ranked' ? (

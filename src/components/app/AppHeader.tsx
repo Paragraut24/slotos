@@ -4,6 +4,7 @@ import {
   IconInfo,
   IconLink,
   IconRedo,
+  IconSparkles,
   IconUndo,
   IconUsers,
   SlotOsLogo,
@@ -14,6 +15,9 @@ interface AppHeaderProps {
   viewMode: ViewMode;
   canUndo: boolean;
   canRedo: boolean;
+  hasNextBest: boolean;
+  bestSlotRankLabel: string;
+  onNextBestTime: () => void;
   onBackToLanding: () => void;
   onChangeDuration: (duration: MeetingDuration) => void;
   onChangeView: (view: ViewMode) => void;
@@ -29,6 +33,9 @@ export function AppHeader({
   viewMode,
   canUndo,
   canRedo,
+  hasNextBest,
+  bestSlotRankLabel,
+  onNextBestTime,
   onBackToLanding,
   onChangeDuration,
   onChangeView,
@@ -128,6 +135,22 @@ export function AppHeader({
             <IconRedo size={14} />
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={onNextBestTime}
+          disabled={!hasNextBest}
+          title="Jump to the next best available meeting time"
+          className="nb-btn nb-btn-primary px-3 py-1.5 text-xs flex items-center gap-1.5"
+        >
+          <IconSparkles size={13} />
+          <span>Next Best Time</span>
+          {bestSlotRankLabel ? (
+            <span className="font-mono-num text-[10px] px-1.5 py-0.5 rounded-[3px] bg-[#065F46]/40 border border-white/25 leading-none">
+              {bestSlotRankLabel}
+            </span>
+          ) : null}
+        </button>
 
         <button
           type="button"
