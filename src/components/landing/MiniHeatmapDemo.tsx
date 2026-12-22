@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react';
-import { ProgressBar } from 'pixel-retroui';
-import { OsWindow } from '../ui/OsWindow';
-import { IconCheckDouble, IconFlag, IconHeatmap, IconLab } from '../ui/PixelIcons';
+import { IconCheck, IconFlag } from '../ui/Icons';
+import { StaminaBar } from '../ui/StaminaBar';
 
 type MiniSlot = 'free' | 'lecture' | 'lab';
 const MINI_DAYS = ['Mon', 'Tue', 'Wed', 'Thu'] as const;
 const MINI_HOURS = [10, 11, 14, 15] as const;
 
-const INITIAL_INTERACTIVE_ROW: Record<string, MiniSlot> = {
+const INITIAL_YOUR_SLOTS: Record<string, MiniSlot> = {
   'Mon-10': 'lecture',
   'Mon-11': 'free',
   'Mon-14': 'lab',
@@ -26,7 +25,7 @@ const INITIAL_INTERACTIVE_ROW: Record<string, MiniSlot> = {
   'Thu-15': 'lab',
 };
 
-const PEERS_FREE_COUNT: Record<string, number> = {
+const PEERS_FREE: Record<string, number> = {
   'Mon-10': 2,
   'Mon-11': 3,
   'Mon-14': 1,
@@ -45,15 +44,15 @@ const PEERS_FREE_COUNT: Record<string, number> = {
   'Thu-15': 1,
 };
 
-function formatMiniHour(h: number): string {
-  return h < 12 ? `${h}AM` : h === 12 ? '12PM' : `${h - 12}PM`;
+function fmtMini(h: number): string {
+  return h < 12 ? `${h} AM` : h === 12 ? '12 PM' : `${h - 12} PM`;
 }
 
 export function MiniHeatmapDemo() {
-  const [youSlots, setYouSlots] = useState<Record<string, MiniSlot>>(INITIAL_INTERACTIVE_ROW);
+  const [slots, setSlots] = useState<Record<string, MiniSlot>>(INITIAL_YOUR_SLOTS);
 
-  const toggleCell = (key: string) => {
-    setYouSlots((prev) => {
+  const cycleCell = (key: string) => {
+    setSlots((prev) => {
       const cur = prev[key];
       const next: MiniSlot = cur === 'free' ? 'lecture' : cur === 'lecture' ? 'lab' : 'free';
       return { ...prev, [key]: next };
@@ -64,117 +63,120 @@ export function MiniHeatmapDemo() {
     let bestDay = 'None';
     let bestHour = 0;
     let bestScore = 0;
-    let freeWindows = 0;
-    let almostFreeWindows = 0;
+    let freeCount = 0;
+    let nearCount = 0;
 
     for (const day of MINI_DAYS) {
       for (const hour of MINI_HOURS) {
         const key = `${day}-${hour}`;
-        const youFree = youSlots[key] === 'free' ? 1 : 0;
-        const totalFree = PEERS_FREE_COUNT[key] + youFree;
-
+        const totalFree = PEERS_FREE[key] + (slots[key] === 'free' ? 1 : 0);
         if (totalFree === 4) {
-          freeWindows += 1;
+          freeCount += 1;
           const prevKey = `${day}-${hour - 1}`;
-          const touchedLab = youSlots[prevKey] === 'lab' || hour === 15;
-          const score = touchedLab ? 76 : 98;
+          const touchedLab = slots[prevKey] === 'lab' || hour === 15;
+          const score = touchedLab ? 76 : 100;
           if (score > bestScore) {
             bestScore = score;
             bestDay = day;
             bestHour = hour;
           }
         } else if (totalFree === 3) {
-          almostFreeWindows += 1;
+          nearCount += 1;
         }
       }
     }
 
-    return { bestDay, bestHour, bestScore, freeWindows, almostFreeWindows };
-  }, [youSlots]);
+    return { bestDay, bestHour, bestScore, freeCount, nearCount };
+  }, [slots]);
 
   return (
-    <OsWindow
-      title="LIVE_HEATMAP.EXE (CLICK ANY CELL)"
-      icon={<IconHeatmap width={16} height={16} />}
-      className="w-full"
-      bodyClassName="p-4 flex flex-col gap-3"
-    >
-      <div className="flex items-center justify-between text-xs">
-        <span className="font-pixel text-[11px] text-[#1A1A1F]">4-MEMBER SQUAD PREVIEW</span>
-        <span className="px-2 py-0.5 border-2 border-[#1A1A1F] bg-[#ECE5D5] font-pixel text-[10px]">
-          {summary.freeWindows} FREE / {summary.almostFreeWindows} ALMOST
-        </span>
-      </div>
-
-      <div className="grid grid-cols-[48px_repeat(4,minmax(0,1fr))] gap-1.5 text-center">
-        <div />
-        {MINI_DAYS.map((day) => (
-          <div key={day} className="font-pixel text-[11px] py-1 bg-[#ECE5D5] border-2 border-[#1A1A1F]">
-            {day}
-          </div>
-        ))}
-
-        {MINI_HOURS.map((hour) => (
-          <div key={hour} className="contents">
-            <div className="font-mono-body text-[11px] font-bold flex items-center justify-end pr-1 text-[#52504A]">
-              {formatMiniHour(hour)}
+    <div className="nb-panel p-4 bg-[#F0EFEA]">
+      <div className="nb-subpanel p-4 flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="font-display text-xs font-bold uppercase tracking-wide">
+              Interactive Preview
             </div>
-            {MINI_DAYS.map((day) => {
-              const key = `${day}-${hour}`;
-              const yourStatus = youSlots[key];
-              const totalFree = PEERS_FREE_COUNT[key] + (yourStatus === 'free' ? 1 : 0);
-              const isAllFree = totalFree === 4;
-              const isAlmost = totalFree === 3;
-
-              let cellStyle = 'bg-[#FEE2E2] text-[#7F1D1D] border-2 border-[#7F1D1D]';
-              if (isAllFree) {
-                cellStyle = 'bg-[#DCFCE7] text-[#14532D] border-2 border-[#1A1A1F]';
-              } else if (isAlmost) {
-                cellStyle = 'bg-[#FFEDD5] text-[#7C2D12] border-2 border-dashed border-[#9A3412]';
-              }
-
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => toggleCell(key)}
-                  title={`Click to cycle your status (currently ${yourStatus})`}
-                  className={`p-1.5 cursor-pointer flex flex-col items-center justify-center gap-0.5 transition-transform active:translate-y-0.5 ${cellStyle}`}
-                >
-                  <span className="font-pixel text-[11px] flex items-center gap-1">
-                    {isAllFree ? <IconCheckDouble width={12} height={12} /> : null}
-                    {isAlmost ? <IconFlag width={12} height={12} /> : null}
-                    {totalFree}/4
-                  </span>
-                  <span className="text-[9px] uppercase tracking-tight opacity-85 flex items-center gap-0.5">
-                    {yourStatus === 'lab' ? <IconLab width={10} height={10} /> : null}
-                    {yourStatus === 'free' ? 'YOU:FREE' : `YOU:${yourStatus.slice(0, 3).toUpperCase()}`}
-                  </span>
-                </button>
-              );
-            })}
+            <div className="text-[11px] text-[#555552]">
+              Click any cell to toggle your class and recalculate
+            </div>
           </div>
-        ))}
-      </div>
-
-      <div className="p-2.5 bg-[#ECE5D5] border-2 border-[#1A1A1F] flex flex-col gap-1.5">
-        <div className="flex items-center justify-between text-xs">
-          <span className="font-pixel text-[10px]">
-            {summary.bestScore > 0
-              ? `TOP SLOT: ${summary.bestDay.toUpperCase()} ${formatMiniHour(summary.bestHour)}`
-              : 'NO 4/4 SLOT - CHECK ALMOST-FREE'}
-          </span>
-          <span className="font-pixel text-[11px] text-[#14532D]">
-            {summary.bestScore}/100
+          <span className="nb-pill bg-[#ECFDF5] text-[#065F46] border-[#059669]">
+            <IconCheck size={12} />
+            <span>{summary.freeCount} free • {summary.nearCount} near</span>
           </span>
         </div>
-        <ProgressBar
-          progress={summary.bestScore}
-          size="sm"
-          color={summary.bestScore >= 80 ? '#2B9348' : '#D97706'}
-          borderColor="#1A1A1F"
-        />
+
+        <div className="border-2 border-[#111111] rounded-[5px] overflow-hidden bg-[#FFFFFF]">
+          <div className="grid grid-cols-[50px_repeat(4,minmax(0,1fr))] bg-[#F0EFEA] border-b-2 border-[#111111]">
+            <div className="py-1.5 text-center text-[10px] font-semibold text-[#555552]">
+              TIME
+            </div>
+            {MINI_DAYS.map((day) => (
+              <div
+                key={day}
+                className="py-1.5 text-center font-display text-xs font-bold border-l border-[#E5E4DE]"
+              >
+                {day}
+              </div>
+            ))}
+          </div>
+
+          {MINI_HOURS.map((hour) => (
+            <div
+              key={hour}
+              className="grid grid-cols-[50px_repeat(4,minmax(0,1fr))]"
+            >
+              <div className="py-2 pr-2 text-right font-mono-num text-[10px] text-[#555552] border-b border-[#E5E4DE] flex items-center justify-end">
+                {fmtMini(hour).replace(' ', '')}
+              </div>
+              {MINI_DAYS.map((day) => {
+                const key = `${day}-${hour}`;
+                const yours = slots[key];
+                const totalFree = PEERS_FREE[key] + (yours === 'free' ? 1 : 0);
+                const allFree = totalFree === 4;
+                const almost = totalFree === 3;
+
+                let bg = 'bg-[#FFFFFF] text-[#555552]';
+                if (allFree) bg = 'bg-[#ECFDF5] text-[#065F46]';
+                else if (almost) bg = 'bg-[#FEFCE8] text-[#854D0E]';
+
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => cycleCell(key)}
+                    title={`Your status: ${yours} (click to cycle)`}
+                    className={`cal-cell py-1.5 px-1 flex flex-col items-center justify-center gap-0.5 ${bg}`}
+                  >
+                    <span className="text-[11px] font-bold flex items-center gap-1">
+                      {allFree ? <IconCheck size={11} /> : almost ? <IconFlag size={10} /> : null}
+                      <span>{totalFree}/4</span>
+                    </span>
+                    <span className="text-[9px] font-medium opacity-80">
+                      {yours === 'free' ? 'Free' : yours === 'lab' ? 'Lab' : 'Lec'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+
+        <div className="p-2.5 bg-[#FAF9F6] border border-[#E5E4DE] rounded-[4px] flex flex-col gap-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold">
+              {summary.bestScore > 0
+                ? `Best slot: ${summary.bestDay} ${fmtMini(summary.bestHour)}`
+                : 'No 4/4 slot — try Near matches'}
+            </span>
+            <span className="font-mono-num text-[11px] font-semibold text-[#065F46]">
+              {summary.bestScore}/100
+            </span>
+          </div>
+          <StaminaBar value={summary.bestScore} />
+        </div>
       </div>
-    </OsWindow>
+    </div>
   );
 }

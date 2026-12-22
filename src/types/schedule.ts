@@ -3,7 +3,7 @@ export type HourSlot = 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18;
 export type SlotStatus = 'free' | 'lecture' | 'lab';
 export type MeetingDuration = 1 | 2 | 3;
 export type SlotTier = 'OPTIMAL' | 'GOOD' | 'FATIGUING';
-export type ViewMode = 'edit' | 'heatmap' | 'split';
+export type ViewMode = 'edit' | 'heatmap';
 export type BrushType = SlotStatus;
 
 /** Nested grid keyed by DayKey -> HourSlot -> SlotStatus */

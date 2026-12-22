@@ -84,7 +84,7 @@ export function useScheduleStore() {
     initialRef.current.snapshot.members[0].id
   );
   const [brush, setBrush] = useState<BrushType>('lecture');
-  const [viewMode, setViewMode] = useState<ViewMode>('split');
+  const [viewMode, setViewMode] = useState<ViewMode>('edit');
   const [selectedWindow, setSelectedWindow] = useState<SelectedWindowRef>({
     day: 'Wed',
     startHour: 10,

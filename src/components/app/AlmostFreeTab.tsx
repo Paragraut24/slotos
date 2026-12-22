@@ -1,7 +1,6 @@
-import { Button } from 'pixel-retroui';
 import { formatWindowRange } from '../../constants/schedule';
 import type { CandidateWindow, SelectedWindowRef } from '../../types/schedule';
-import { IconFlag, IconLab, IconLecture } from '../ui/PixelIcons';
+import { IconFlag, IconLab, IconLecture } from '../ui/Icons';
 
 interface AlmostFreeTabProps {
   slots: CandidateWindow[];
@@ -20,17 +19,17 @@ export function AlmostFreeTab({
 }: AlmostFreeTabProps) {
   if (slots.length === 0) {
     return (
-      <div className="p-4 border-2 border-dashed border-[#1A1A1F] bg-[#ECE5D5] text-xs text-[#52504A]">
-        No 1-clash near-miss windows found for this duration.
+      <div className="p-3.5 rounded-[5px] border-2 border-dashed border-[#E5E4DE] bg-[#FAF9F6] text-xs text-[#555552]">
+        No 1-clash near-miss slots found for this meeting length.
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-2.5">
-      <div className="p-2 bg-[#FFEDD5] border-2 border-[#9A3412] text-[11px] text-[#7C2D12]">
-        Ranked by lowest reschedule friction (Lectures outrank Labs).
-      </div>
+    <div className="flex flex-col gap-2">
+      <p className="text-[11px] text-[#555552] bg-[#FAF9F6] border border-[#E5E4DE] rounded-[4px] px-2.5 py-1.5">
+        Ranked by easiest reschedule (Lectures appear ahead of Labs).
+      </p>
 
       {slots.map((slot) => {
         const blocker = slot.blockingMember;
@@ -43,51 +42,44 @@ export function AlmostFreeTab({
           <div
             key={slot.id}
             onClick={() => onSelectSlot(slot)}
-            className={`p-3 border-2 border-dashed cursor-pointer ${
-              isSelected
-                ? 'bg-[#EDE9FE] border-[#4C1D95] shadow-[3px_3px_0_#1A1A1F]'
-                : 'bg-[#FFFDF7] border-[#9A3412] hover:bg-[#FFEDD5]/50'
+            className={`nb-subpanel p-2.5 cursor-pointer border-dashed ${
+              isSelected ? 'cal-selected' : 'hover:bg-[#FAF9F6]'
             }`}
           >
-            <div className="flex items-start justify-between gap-2">
-              <div className="font-pixel text-xs flex items-center gap-1.5">
-                <IconFlag width={13} height={13} />
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold">
+                {slot.day} {formatWindowRange(slot.startHour, slot.endHour)}
+              </span>
+              <span className="nb-pill bg-[#FEFCE8] text-[#854D0E] border-[#CA8A04]">
+                <IconFlag size={10} />
                 <span>
-                  {slot.day} {formatWindowRange(slot.startHour, slot.endHour)}
+                  {slot.freeCount}/{slot.requiredCount}
                 </span>
-              </div>
-              <span className="px-1.5 py-0.5 bg-[#FFEDD5] border border-[#1A1A1F] font-pixel text-[10px] text-[#7C2D12]">
-                {slot.freeCount}/{slot.requiredCount} FREE
               </span>
             </div>
 
-            <div className="mt-2 flex items-center justify-between gap-2 text-xs">
-              <span className="flex items-center gap-1.5 font-bold">
-                {isLab ? <IconLab width={13} height={13} /> : <IconLecture width={13} height={13} />}
+            <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-[#555552]">
+              <span className="flex items-center gap-1.5 text-[#111111]">
+                {isLab ? <IconLab size={12} /> : <IconLecture size={12} />}
                 <span>
-                  Only {blocker.name} busy ({isLab ? 'Lab' : 'Lecture'})
+                  Only <strong>{blocker.name}</strong> ({isLab ? 'Lab' : 'Lecture'})
                 </span>
               </span>
-              <span className="text-[11px] text-[#52504A]">
-                Peer stamina {slot.staminaScore}
-              </span>
+              <span className="font-mono-num text-[10px]">Peer {slot.staminaScore}</span>
             </div>
 
-            <div className="mt-2.5 flex justify-end">
-              <Button
-                bg="#FEF9C3"
-                textColor="#713F12"
-                borderColor="#1A1A1F"
-                shadow="#1A1A1F"
+            <div className="mt-2">
+              <button
+                type="button"
                 disabled={!canMakeOptional}
                 onClick={(e) => {
                   e.stopPropagation();
                   onMakeOptional(blocker.id, slot);
                 }}
-                className="font-pixel text-[10px] px-2.5 py-1"
+                className="nb-btn px-2.5 py-1 text-[11px]"
               >
-                MAKE {blocker.name.toUpperCase()} OPTIONAL
-              </Button>
+                Make {blocker.name} optional
+              </button>
             </div>
           </div>
         );

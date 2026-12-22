@@ -1,17 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Button, Input, Popup, TextArea } from 'pixel-retroui';
 import { formatWindowRange } from '../../constants/schedule';
 import { downloadIcsFile, formatInviteText } from '../../engine/icsExport';
 import { encodeStateToHash } from '../../engine/shareCodec';
 import type { AppSnapshot, CandidateWindow } from '../../types/schedule';
-import {
-  IconCalendar,
-  IconCheck,
-  IconClose,
-  IconCopy,
-  IconDownload,
-  IconLink,
-} from '../ui/PixelIcons';
+import { IconCalendar, IconCheck, IconCopy, IconDownload, IconLink } from '../ui/Icons';
+import { Modal } from '../ui/Modal';
 
 interface ShareExportModalProps {
   isOpen: boolean;
@@ -31,8 +24,7 @@ export function ShareExportModal({
 
   const shareUrl = useMemo(() => {
     if (typeof window === 'undefined') return '';
-    const hash = encodeStateToHash(snapshot);
-    return `${window.location.origin}${window.location.pathname}${hash}`;
+    return `${window.location.origin}${window.location.pathname}${encodeStateToHash(snapshot)}`;
   }, [snapshot]);
 
   const inviteText = useMemo(() => {
@@ -51,114 +43,77 @@ export function ShareExportModal({
       setCopiedKey(key);
       setTimeout(() => setCopiedKey(null), 1800);
     } catch {
-      // Fallback ignored if clipboard blocked
+      // Clipboard blocked
     }
   };
 
   return (
-    <Popup
+    <Modal
       isOpen={isOpen}
       onClose={onClose}
-      bg="#FFFDF7"
-      baseBg="#F2ECE0"
-      textColor="#1A1A1F"
-      borderColor="#1A1A1F"
-      className="max-w-xl w-full"
+      title="Share & Export"
+      subtitle="Zero-database compressed link, .ics file, and invite text"
+      icon={<IconLink size={16} />}
     >
-      <div className="flex flex-col gap-3.5 p-1">
-        <div className="flex items-center justify-between gap-2 pb-2 border-b-2 border-[#1A1A1F]">
-          <div className="flex items-center gap-2">
-            <IconLink width={18} height={18} />
-            <h3 className="font-pixel text-sm">ZERO-DB SHARE &amp; EXPORT</h3>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close share modal"
-            className="p-1 border-2 border-[#1A1A1F] bg-[#ECE5D5] cursor-pointer"
-          >
-            <IconClose width={14} height={14} />
-          </button>
-        </div>
-
+      <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <div className="font-pixel text-[10px] text-[#52504A]">
-            COMPRESSED SHARE LINK (NO DATABASE NEEDED)
-          </div>
+          <label className="text-xs font-bold">Shareable link (no database needed)</label>
           <div className="flex items-center gap-2">
-            <Input
+            <input
               readOnly
               value={shareUrl}
-              bg="#ECE5D5"
-              textColor="#1A1A1F"
-              borderColor="#1A1A1F"
-              className="w-full text-xs"
+              className="nb-input flex-1 bg-[#FAF9F6] font-mono-num text-[11px]"
             />
-            <Button
-              bg="#2B5B84"
-              textColor="#FFFDF7"
-              borderColor="#1A1A1F"
-              shadow="#1A1A1F"
+            <button
+              type="button"
               onClick={() => copyValue(shareUrl, 'url')}
-              className="font-pixel text-[10px] px-3 py-2 shrink-0 flex items-center gap-1"
+              className="nb-btn nb-btn-ink px-3 py-1.5 text-xs shrink-0 flex items-center gap-1.5"
             >
-              {copiedKey === 'url' ? <IconCheck width={13} height={13} /> : <IconCopy width={13} height={13} />}
-              <span>{copiedKey === 'url' ? 'COPIED' : 'COPY URL'}</span>
-            </Button>
+              {copiedKey === 'url' ? <IconCheck size={13} /> : <IconCopy size={13} />}
+              <span>{copiedKey === 'url' ? 'Copied' : 'Copy link'}</span>
+            </button>
           </div>
         </div>
 
-        <div className="border-t-2 border-dashed border-[#CFC6B2] pt-3 flex flex-col gap-2.5">
+        <div className="pt-3 border-t border-[#E5E4DE] flex flex-col gap-2.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-pixel text-[10px] text-[#52504A] flex items-center gap-1">
-              <IconCalendar width={13} height={13} />
-              CALENDAR &amp; TEAM INVITE
+            <span className="text-xs font-bold flex items-center gap-1.5">
+              <IconCalendar size={14} />
+              Calendar event &amp; invite message
             </span>
             {activeSlot ? (
-              <span className="px-2 py-0.5 bg-[#DCFCE7] border border-[#1A1A1F] font-pixel text-[10px] text-[#14532D]">
+              <span className="nb-pill bg-[#ECFDF5] text-[#065F46] border-[#059669]">
                 {activeSlot.day} {formatWindowRange(activeSlot.startHour, activeSlot.endHour)}
               </span>
             ) : null}
           </div>
 
-          <Input
+          <input
             value={meetingTitle}
             onChange={(e) => setMeetingTitle(e.target.value)}
             placeholder="Meeting title..."
-            bg="#FFFDF7"
-            textColor="#1A1A1F"
-            borderColor="#1A1A1F"
-            className="w-full text-xs"
+            className="nb-input w-full"
           />
 
           {activeSlot ? (
             <>
-              <TextArea
+              <textarea
                 readOnly
                 rows={5}
                 value={inviteText}
-                bg="#ECE5D5"
-                textColor="#1A1A1F"
-                borderColor="#1A1A1F"
-                className="w-full text-xs"
+                className="nb-input w-full bg-[#FAF9F6] font-mono-num text-[11px]"
               />
               <div className="flex flex-wrap justify-end gap-2">
-                <Button
-                  bg="#ECE5D5"
-                  textColor="#1A1A1F"
-                  borderColor="#1A1A1F"
-                  shadow="#1A1A1F"
+                <button
+                  type="button"
                   onClick={() => copyValue(inviteText, 'invite')}
-                  className="font-pixel text-[10px] px-3 py-2 flex items-center gap-1.5"
+                  className="nb-btn px-3 py-2 text-xs flex items-center gap-1.5"
                 >
-                  {copiedKey === 'invite' ? <IconCheck width={13} height={13} /> : <IconCopy width={13} height={13} />}
-                  <span>{copiedKey === 'invite' ? 'INVITE COPIED' : 'COPY INVITE TEXT'}</span>
-                </Button>
-                <Button
-                  bg="#2B9348"
-                  textColor="#FFFDF7"
-                  borderColor="#1A1A1F"
-                  shadow="#1A1A1F"
+                  {copiedKey === 'invite' ? <IconCheck size={13} /> : <IconCopy size={13} />}
+                  <span>{copiedKey === 'invite' ? 'Copied' : 'Copy invite text'}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() =>
                     downloadIcsFile(
                       activeSlot,
@@ -167,20 +122,20 @@ export function ShareExportModal({
                       snapshot.optionalMemberIds
                     )
                   }
-                  className="font-pixel text-[10px] px-3 py-2 flex items-center gap-1.5"
+                  className="nb-btn nb-btn-primary px-3 py-2 text-xs flex items-center gap-1.5"
                 >
-                  <IconDownload width={13} height={13} />
-                  <span>DOWNLOAD .ICS</span>
-                </Button>
+                  <IconDownload size={13} />
+                  <span>Download .ics</span>
+                </button>
               </div>
             </>
           ) : (
-            <div className="p-3 bg-[#FEF9C3] border-2 border-[#713F12] text-xs text-[#713F12]">
-              Select a conflict-free or Almost-Free slot first to generate an .ics calendar event.
+            <div className="p-3 rounded-[5px] bg-[#FEFCE8] border border-[#CA8A04] text-xs text-[#854D0E]">
+              Select a conflict-free or Almost-Free slot first to export an .ics event.
             </div>
           )}
         </div>
       </div>
-    </Popup>
+    </Modal>
   );
 }

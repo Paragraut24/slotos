@@ -1,6 +1,5 @@
 import type { CandidateWindow, ClashDetail, SelectedWindowRef } from '../../types/schedule';
-import { OsWindow } from '../ui/OsWindow';
-import { IconEye } from '../ui/PixelIcons';
+import { IconDownload, IconLink } from '../ui/Icons';
 import { AlmostFreeTab } from './AlmostFreeTab';
 import { ClashInspectorTab } from './ClashInspectorTab';
 import { RankedSlotsTab } from './RankedSlotsTab';
@@ -19,6 +18,9 @@ interface InsightsPanelProps {
   onQuickExport: (slot: CandidateWindow) => void;
   onMakeOptional: (memberId: string, slot: CandidateWindow) => void;
   onToggleOptional: (memberId: string) => void;
+  onOpenShare: () => void;
+  onDownloadBest: () => void;
+  hasExportSlot: boolean;
 }
 
 export function InsightsPanel({
@@ -33,45 +35,36 @@ export function InsightsPanel({
   onQuickExport,
   onMakeOptional,
   onToggleOptional,
+  onOpenShare,
+  onDownloadBest,
+  hasExportSlot,
 }: InsightsPanelProps) {
   return (
-    <OsWindow
-      title="SLOT_INSIGHTS.EXE"
-      icon={<IconEye width={16} height={16} />}
-      className="h-full"
-      bodyClassName="flex flex-col min-h-0"
-    >
-      <div className="grid grid-cols-3 border-b-[3px] border-[#1A1A1F] bg-[#ECE5D5]">
-        <button
-          type="button"
-          onClick={() => onChangeTab('ranked')}
-          className={`py-2 px-1.5 font-pixel text-[10px] border-r-2 border-[#1A1A1F] cursor-pointer ${
-            activeTab === 'ranked' ? 'bg-[#FFFDF7] text-[#14532D]' : 'text-[#52504A] hover:bg-[#E4DCC8]'
-          }`}
-        >
-          RANKED ({rankedSlots.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => onChangeTab('almost')}
-          className={`py-2 px-1.5 font-pixel text-[10px] border-r-2 border-[#1A1A1F] cursor-pointer ${
-            activeTab === 'almost' ? 'bg-[#FFFDF7] text-[#7C2D12]' : 'text-[#52504A] hover:bg-[#E4DCC8]'
-          }`}
-        >
-          ALMOST ({almostFreeSlots.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => onChangeTab('inspector')}
-          className={`py-2 px-1.5 font-pixel text-[10px] cursor-pointer ${
-            activeTab === 'inspector' ? 'bg-[#FFFDF7] text-[#2B5B84]' : 'text-[#52504A] hover:bg-[#E4DCC8]'
-          }`}
-        >
-          INSPECTOR
-        </button>
+    <aside className="nb-subpanel p-3 flex flex-col gap-3 max-h-[600px]">
+      <div className="grid grid-cols-3 gap-1 p-1 rounded-[5px] bg-[#F0EFEA] border-[1.5px] border-[#111111]">
+        {(
+          [
+            { key: 'ranked', label: `Best (${rankedSlots.length})` },
+            { key: 'almost', label: `Near (${almostFreeSlots.length})` },
+            { key: 'inspector', label: 'Details' },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => onChangeTab(tab.key)}
+            className={`py-1.5 text-[11px] font-bold rounded-[3px] cursor-pointer ${
+              activeTab === tab.key
+                ? 'bg-[#111111] text-[#FFFFFF]'
+                : 'text-[#555552] hover:text-[#111111]'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
-      <div className="p-3 overflow-y-auto pixel-scroll flex-1">
+      <div className="flex-1 min-h-0 overflow-y-auto nb-scroll pr-0.5">
         {activeTab === 'ranked' ? (
           <RankedSlotsTab
             slots={rankedSlots}
@@ -95,6 +88,26 @@ export function InsightsPanel({
           />
         )}
       </div>
-    </OsWindow>
+
+      <div className="pt-2.5 border-t border-[#E5E4DE] flex gap-2">
+        <button
+          type="button"
+          disabled={!hasExportSlot}
+          onClick={onDownloadBest}
+          className="nb-btn flex-1 py-2 text-xs flex items-center justify-center gap-1.5"
+        >
+          <IconDownload size={13} />
+          <span>.ICS</span>
+        </button>
+        <button
+          type="button"
+          onClick={onOpenShare}
+          className="nb-btn nb-btn-primary flex-1 py-2 text-xs flex items-center justify-center gap-1.5"
+        >
+          <IconLink size={13} />
+          <span>Share</span>
+        </button>
+      </div>
+    </aside>
   );
 }

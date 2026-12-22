@@ -1,19 +1,13 @@
-import { Button, ProgressBar } from 'pixel-retroui';
 import { formatWindowRange } from '../../constants/schedule';
 import type { CandidateWindow, SelectedWindowRef } from '../../types/schedule';
-import { IconCheckDouble, IconDownload } from '../ui/PixelIcons';
+import { IconDownload } from '../ui/Icons';
+import { StaminaBar } from '../ui/StaminaBar';
 
 interface RankedSlotsTabProps {
   slots: CandidateWindow[];
   selectedWindow: SelectedWindowRef;
   onSelectSlot: (slot: CandidateWindow) => void;
   onQuickExport: (slot: CandidateWindow) => void;
-}
-
-function getTierBadge(tier: CandidateWindow['tier']): { bg: string; text: string } {
-  if (tier === 'OPTIMAL') return { bg: 'bg-[#DCFCE7]', text: 'text-[#14532D]' };
-  if (tier === 'GOOD') return { bg: 'bg-[#ECFCCB]', text: 'text-[#1A2E05]' };
-  return { bg: 'bg-[#FEF9C3]', text: 'text-[#713F12]' };
 }
 
 export function RankedSlotsTab({
@@ -24,107 +18,79 @@ export function RankedSlotsTab({
 }: RankedSlotsTabProps) {
   if (slots.length === 0) {
     return (
-      <div className="p-4 border-2 border-dashed border-[#1A1A1F] bg-[#ECE5D5] text-xs flex flex-col gap-2">
-        <div className="font-pixel text-[11px] text-[#7F1D1D]">
-          NO 100% CONFLICT-FREE SLOTS FOUND
-        </div>
-        <p className="text-[#52504A] leading-relaxed">
-          Check the <strong>ALMOST FREE</strong> tab to see 1-person near-misses, or switch
-          meeting span to 1H.
-        </p>
+      <div className="p-3.5 rounded-[5px] border-2 border-dashed border-[#111111] bg-[#FAF9F6] text-xs text-[#555552] leading-relaxed">
+        <div className="font-bold text-[#111111] mb-1">No 100% free slots found</div>
+        Check the <strong>Near</strong> tab for 1-person near-misses, or switch meeting length to
+        1h.
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-2">
       {slots.map((slot, index) => {
         const isSelected =
           selectedWindow.day === slot.day && selectedWindow.startHour === slot.startHour;
-        const badge = getTierBadge(slot.tier);
-        const barColor =
-          slot.staminaScore >= 80
-            ? '#2B9348'
-            : slot.staminaScore >= 60
-              ? '#65A30D'
-              : '#CA8A04';
+        const pillStyle =
+          slot.tier === 'OPTIMAL'
+            ? 'bg-[#ECFDF5] text-[#065F46] border-[#059669]'
+            : slot.tier === 'GOOD'
+              ? 'bg-[#FEFCE8] text-[#854D0E] border-[#CA8A04]'
+              : 'bg-[#FEF2F2] text-[#991B1B] border-[#DC2626]';
 
         return (
           <div
             key={slot.id}
             onClick={() => onSelectSlot(slot)}
-            className={`p-3 border-2 border-[#1A1A1F] cursor-pointer transition-colors ${
-              isSelected
-                ? 'bg-[#EDE9FE] shadow-[3px_3px_0_#1A1A1F]'
-                : 'bg-[#FFFDF7] hover:bg-[#ECE5D5]'
+            className={`nb-subpanel p-2.5 cursor-pointer transition-colors ${
+              isSelected ? 'cal-selected' : 'hover:bg-[#FAF9F6]'
             }`}
           >
             <div className="flex items-start justify-between gap-2">
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-pixel text-[10px] px-1.5 py-0.5 bg-[#1A1A1F] text-[#FFFDF7]">
-                    #{index + 1}
-                  </span>
-                  <span className="font-pixel text-xs">
-                    {slot.day} {formatWindowRange(slot.startHour, slot.endHour)}
-                  </span>
+              <div className="min-w-0">
+                <div className="text-xs font-bold truncate">
+                  #{index + 1} {slot.day} {formatWindowRange(slot.startHour, slot.endHour)}
                 </div>
-                <div className="mt-1 text-[11px] text-[#52504A] flex items-center gap-1">
-                  <IconCheckDouble width={12} height={12} />
-                  <span>
-                    {slot.freeCount}/{slot.requiredCount} required free
-                  </span>
+                <div className="text-[11px] text-[#555552] mt-0.5">
+                  {slot.freeCount}/{slot.requiredCount} required free
                 </div>
               </div>
-
-              <span
-                className={`px-2 py-0.5 border border-[#1A1A1F] font-pixel text-[10px] ${badge.bg} ${badge.text}`}
-              >
-                {slot.staminaScore} {slot.tier}
+              <span className={`nb-pill font-mono-num shrink-0 ${pillStyle}`}>
+                {slot.staminaScore}/100
               </span>
             </div>
 
-            <div className="mt-2">
-              <ProgressBar
-                progress={slot.staminaScore}
-                size="sm"
-                color={barColor}
-                borderColor="#1A1A1F"
-              />
-            </div>
+            <StaminaBar value={slot.staminaScore} className="mt-2" />
 
             {slot.reasons.length > 0 ? (
               <div className="mt-2 flex flex-wrap gap-1">
                 {slot.reasons.map((reason) => (
                   <span
                     key={reason.code}
-                    className={`px-1.5 py-0.5 text-[10px] border border-[#1A1A1F] ${
+                    className={`text-[10px] px-1.5 py-0.5 rounded-[3px] font-medium ${
                       reason.delta >= 0
-                        ? 'bg-[#DCFCE7] text-[#14532D]'
-                        : 'bg-[#FEE2E2] text-[#7F1D1D]'
+                        ? 'bg-[#ECFDF5] text-[#065F46]'
+                        : 'bg-[#F0EFEA] text-[#555552]'
                     }`}
                   >
-                    {reason.label} ({reason.delta >= 0 ? `+${reason.delta}` : reason.delta})
+                    {reason.label} {reason.delta >= 0 ? `+${reason.delta}` : reason.delta}
                   </span>
                 ))}
               </div>
             ) : null}
 
-            <div className="mt-2.5 flex justify-end">
-              <Button
-                bg="#FFFDF7"
-                textColor="#1A1A1F"
-                borderColor="#1A1A1F"
-                shadow="#1A1A1F"
+            <div className="mt-2 flex justify-end">
+              <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onQuickExport(slot);
                 }}
-                className="font-pixel text-[10px] px-2.5 py-1 flex items-center gap-1"
+                className="text-[11px] font-semibold px-2 py-0.5 rounded-[4px] border border-[#111111] bg-[#FFFFFF] hover:bg-[#F0EFEA] flex items-center gap-1 cursor-pointer"
               >
-                <IconDownload width={12} height={12} />
-                <span>EXPORT</span>
-              </Button>
+                <IconDownload size={11} />
+                <span>Export</span>
+              </button>
             </div>
           </div>
         );

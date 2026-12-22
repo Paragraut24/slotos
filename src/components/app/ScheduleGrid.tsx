@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
-import { DAYS, HOURS, formatHourShort } from '../../constants/schedule';
+import {
+  DAYS,
+  HOURS,
+  formatHourShort,
+  getMemberTint,
+} from '../../constants/schedule';
 import type {
   BrushType,
+  CandidateWindow,
   DayKey,
   HeatmapCell,
   HourSlot,
@@ -11,21 +17,19 @@ import type {
   TeamMember,
   ViewMode,
 } from '../../types/schedule';
-import { OsWindow } from '../ui/OsWindow';
 import {
-  IconCheckDouble,
-  IconClose,
+  IconCheck,
   IconFlag,
-  IconHeatmap,
   IconLab,
   IconLecture,
-  IconSliders,
   IconTrash,
-} from '../ui/PixelIcons';
+} from '../ui/Icons';
 
 interface ScheduleGridProps {
   viewMode: ViewMode;
   activeMember: TeamMember;
+  requiredCount: number;
+  bestSlot: CandidateWindow | null;
   brush: BrushType;
   duration: MeetingDuration;
   heatmap: HeatmapCell[];
@@ -37,9 +41,13 @@ interface ScheduleGridProps {
   onSelectWindow: (ref: SelectedWindowRef) => void;
 }
 
+const ROW_H = 42;
+
 export function ScheduleGrid({
   viewMode,
   activeMember,
+  requiredCount,
+  bestSlot,
   brush,
   duration,
   heatmap,
@@ -53,129 +61,120 @@ export function ScheduleGrid({
   const [isPainting, setIsPainting] = useState(false);
 
   useEffect(() => {
-    const handleGlobalUp = () => {
+    const onUp = () => {
       if (isPainting) {
         setIsPainting(false);
         onEndPaint();
       }
     };
-    window.addEventListener('pointerup', handleGlobalUp);
-    window.addEventListener('pointercancel', handleGlobalUp);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
     return () => {
-      window.removeEventListener('pointerup', handleGlobalUp);
-      window.removeEventListener('pointercancel', handleGlobalUp);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
     };
   }, [isPainting, onEndPaint]);
 
   const heatmapMap = new Map<string, HeatmapCell>();
-  for (const cell of heatmap) {
-    heatmapMap.set(`${cell.day}-${cell.hour}`, cell);
-  }
+  for (const cell of heatmap) heatmapMap.set(`${cell.day}-${cell.hour}`, cell);
 
-  const showEdit = viewMode === 'edit' || viewMode === 'split';
-  const showHeatmap = viewMode === 'heatmap' || viewMode === 'split';
-  const rowHeight = viewMode === 'split' ? 'h-7' : 'h-9';
-
-  const isCellInSelectedWindow = (day: DayKey, hour: HourSlot): boolean => {
+  const isSelectedHour = (day: DayKey, hour: HourSlot) => {
     if (day !== selectedWindow.day) return false;
     const clampedStart = Math.min(selectedWindow.startHour, 19 - duration);
     return hour >= clampedStart && hour < clampedStart + duration;
   };
 
-  const windowTitle =
-    viewMode === 'split'
-      ? `SPLIT_VIEW — PAINT ${activeMember.name.toUpperCase()} + TEAM HEATMAP`
-      : viewMode === 'edit'
-        ? `EDIT_GRID — MARKING BUSY SLOTS FOR ${activeMember.name.toUpperCase()}`
-        : 'TEAM_AVAILABILITY_HEATMAP';
+  const memberTint = getMemberTint(activeMember.color);
 
-  return (
-    <OsWindow
-      title={windowTitle}
-      icon={viewMode === 'edit' ? <IconSliders width={16} height={16} /> : <IconHeatmap width={16} height={16} />}
-      className="h-full"
-      bodyClassName="p-3 flex flex-col gap-4 overflow-y-auto pixel-scroll min-h-0"
-    >
-      {showEdit ? (
-        <div className="flex flex-col gap-2">
-          <div className="p-2 bg-[#ECE5D5] border-2 border-[#1A1A1F] flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs">
-              <span
-                className="w-3 h-3 border border-[#1A1A1F] shrink-0"
-                style={{ backgroundColor: activeMember.color }}
-              />
-              <span className="font-pixel text-[10px]">
-                STEP 1: PAINT {activeMember.name.toUpperCase()}&apos;S BUSY CLASSES
-              </span>
+  const renderEventBlocksView = () => (
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="text-xs font-bold flex items-center gap-2">
+          <span
+            className="w-2.5 h-2.5 rounded-[2px] inline-block"
+            style={{ backgroundColor: activeMember.color }}
+          />
+          <span>{activeMember.name}&apos;s weekly classes + best team slot</span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] font-semibold text-[#555552]">Paint:</span>
+          {(
+            [
+              { id: 'lecture', label: 'Lecture', Icon: IconLecture },
+              { id: 'lab', label: 'Lab', Icon: IconLab },
+              { id: 'free', label: 'Erase', Icon: IconTrash },
+            ] as const
+          ).map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onChangeBrush(id)}
+              className={`nb-btn px-2 py-1 text-[11px] flex items-center gap-1 ${
+                brush === id ? 'nb-btn-ink' : ''
+              }`}
+            >
+              <Icon size={12} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="overflow-x-auto nb-scroll">
+        <div className="min-w-[600px] border-2 border-[#111111] rounded-[5px] overflow-hidden bg-[#FFFFFF] select-none">
+          <div className="grid grid-cols-[54px_repeat(6,minmax(0,1fr))] bg-[#F0EFEA] border-b-2 border-[#111111]">
+            <div className="py-2 text-center text-[10px] font-semibold text-[#555552]">
+              TIME
             </div>
-            <span className="text-[11px] text-[#52504A]">
-              Drag to paint • Right-click erases
-            </span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-pixel text-[10px] text-[#52504A] mr-1">BRUSH:</span>
-            {(
-              [
-                { id: 'lecture', label: 'LECTURE', activeCls: 'bg-[#2563EB] text-[#FFFDF7]', idleCls: 'bg-[#DBEAFE] text-[#1E3A8A]' },
-                { id: 'lab', label: 'LAB (HIGH FATIGUE)', activeCls: 'bg-[#C2410C] text-[#FFFDF7]', idleCls: 'bg-[#FFEDD5] text-[#7C2D12]' },
-                { id: 'free', label: 'ERASE (FREE)', activeCls: 'bg-[#1A1A1F] text-[#FFFDF7]', idleCls: 'bg-[#FFFDF7] text-[#1A1A1F]' },
-              ] as const
-            ).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onChangeBrush(item.id)}
-                className={`px-2.5 py-1 text-[10px] font-pixel border-2 border-[#1A1A1F] flex items-center gap-1 cursor-pointer ${
-                  brush === item.id ? item.activeCls : item.idleCls
-                }`}
+            {DAYS.map((day) => (
+              <div
+                key={day}
+                className="py-2 text-center font-display text-xs font-bold border-l border-[#E5E4DE]"
               >
-                {item.id === 'lecture' ? (
-                  <IconLecture width={12} height={12} />
-                ) : item.id === 'lab' ? (
-                  <IconLab width={12} height={12} />
-                ) : (
-                  <IconTrash width={12} height={12} />
-                )}
-                {item.label}
-              </button>
+                {day}
+              </div>
             ))}
           </div>
 
-          <div className="overflow-x-auto pixel-scroll">
-            <div
-              className="min-w-[520px] grid grid-cols-[50px_repeat(6,minmax(0,1fr))] gap-1 select-none"
-              style={{ touchAction: 'none' }}
-            >
-              <div />
-              {DAYS.map((day) => (
+          <div
+            className="grid grid-cols-[54px_repeat(6,minmax(0,1fr))]"
+            style={{ touchAction: 'none' }}
+          >
+            <div>
+              {HOURS.map((hour) => (
                 <div
-                  key={day}
-                  className="py-1 text-center font-pixel text-[10px] bg-[#ECE5D5] border-2 border-[#1A1A1F]"
+                  key={hour}
+                  className="text-right pr-2 pt-1 font-mono-num text-[11px] text-[#555552] border-b border-[#E5E4DE]"
+                  style={{ height: ROW_H }}
                 >
-                  {day}
+                  {formatHourShort(hour)}
                 </div>
               ))}
+            </div>
 
-              {HOURS.map((hour) => (
-                <div key={hour} className="contents">
-                  <div className="flex items-center justify-end pr-1.5 text-[10px] font-bold text-[#52504A]">
-                    {formatHourShort(hour)}
-                  </div>
-                  {DAYS.map((day) => {
+            {DAYS.map((day) => {
+              const runs: Array<{ start: number; end: number; type: 'lecture' | 'lab' }> = [];
+              let h = 8;
+              while (h <= 18) {
+                const st = activeMember.grid[day][h as HourSlot];
+                if (st !== 'free') {
+                  let end = h;
+                  while (end <= 18 && activeMember.grid[day][end as HourSlot] === st) end += 1;
+                  runs.push({ start: h, end, type: st });
+                  h = end;
+                } else {
+                  h += 1;
+                }
+              }
+
+              return (
+                <div key={day} className="relative border-l border-[#E5E4DE]">
+                  {HOURS.map((hour) => {
                     const status = activeMember.grid[day][hour];
-                    let style =
-                      'bg-[#FFFDF7] text-[#9E947D] border-2 border-[#CFC6B2] hover:border-[#1A1A1F]';
-                    if (status === 'lecture') {
-                      style = 'bg-[#DBEAFE] text-[#1E3A8A] border-2 border-[#1E3A8A] font-bold';
-                    } else if (status === 'lab') {
-                      style = 'lab-stripe text-[#7C2D12] border-2 border-[#7C2D12] font-bold';
-                    }
-
                     return (
-                      <button
-                        key={`${day}-${hour}`}
-                        type="button"
+                      <div
+                        key={hour}
                         onContextMenu={(e) => {
                           e.preventDefault();
                           onBeginPaint();
@@ -192,118 +191,176 @@ export function ScheduleGrid({
                         onPointerEnter={() => {
                           if (isPainting) onPaintCell(activeMember.id, day, hour, brush);
                         }}
-                        className={`${rowHeight} text-[10px] font-pixel flex items-center justify-center gap-1 cursor-pointer ${style}`}
-                      >
-                        {status === 'lecture' ? (
-                          <>
-                            <IconLecture width={11} height={11} />
-                            <span>LEC</span>
-                          </>
-                        ) : status === 'lab' ? (
-                          <>
-                            <IconLab width={11} height={11} />
-                            <span>LAB</span>
-                          </>
-                        ) : (
-                          <span>·</span>
-                        )}
-                      </button>
+                        className="border-b border-[#E5E4DE] hover:bg-[#F5F4F0] cursor-crosshair"
+                        style={{ height: ROW_H }}
+                      />
                     );
                   })}
+
+                  {runs.map((run) => {
+                    const len = run.end - run.start;
+                    const isLab = run.type === 'lab';
+                    return (
+                      <div
+                        key={`${day}-${run.start}`}
+                        className={`pointer-events-none absolute left-1 right-1 rounded-[4px] border-[1.5px] border-[#111111] shadow-[2px_2px_0_#111111] px-1.5 py-0.5 overflow-hidden ${
+                          isLab ? 'lab-hatch' : ''
+                        }`}
+                        style={{
+                          top: (run.start - 8) * ROW_H + 2,
+                          height: len * ROW_H - 4,
+                          backgroundColor: memberTint,
+                          borderLeftWidth: 4,
+                          borderLeftColor: activeMember.color,
+                        }}
+                      >
+                        <div className="text-[11px] font-bold leading-tight truncate">
+                          {isLab ? 'Practical Lab' : 'Lecture'}
+                        </div>
+                        <div className="text-[10px] font-mono-num text-[#555552]">
+                          {formatHourShort(run.start)}-{formatHourShort(run.end)}
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  {bestSlot && bestSlot.day === day ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectWindow({ day: bestSlot.day, startHour: bestSlot.startHour });
+                      }}
+                      className="absolute left-1 right-1 rounded-[4px] border-2 border-dashed border-[#059669] bg-[#ECFDF5]/95 text-[#065F46] px-1.5 py-0.5 text-left cursor-pointer z-10 overflow-hidden"
+                      style={{
+                        top: (bestSlot.startHour - 8) * ROW_H + 2,
+                        height: duration * ROW_H - 4,
+                      }}
+                    >
+                      <div className="text-[10px] font-bold flex items-center gap-1 leading-tight">
+                        <IconCheck size={11} />
+                        <span className="truncate">Best Team Slot</span>
+                      </div>
+                      <div className="text-[10px] font-mono-num font-semibold">
+                        {bestSlot.staminaScore}/100 {bestSlot.tier}
+                      </div>
+                    </button>
+                  ) : null}
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
         </div>
-      ) : null}
+      </div>
 
-      {showHeatmap ? (
-        <div className={`flex flex-col gap-2 ${showEdit ? 'pt-3 border-t-[3px] border-dashed border-[#1A1A1F]' : ''}`}>
-          <div className="p-2 bg-[#ECE5D5] border-2 border-[#1A1A1F] flex flex-wrap items-center justify-between gap-2">
-            <span className="font-pixel text-[10px]">
-              {showEdit ? 'STEP 2: ' : ''}TEAM HEATMAP (CLICK ANY CELL TO INSPECT CLASHES)
-            </span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="px-1.5 py-0.5 bg-[#DCFCE7] text-[#14532D] border border-[#1A1A1F] font-pixel text-[9px]">
-                ALL FREE
-              </span>
-              <span className="px-1.5 py-0.5 bg-[#FFEDD5] text-[#7C2D12] border border-dashed border-[#9A3412] font-pixel text-[9px]">
-                1 CLASH
-              </span>
-              <span className="px-1.5 py-0.5 bg-[#FEE2E2] text-[#7F1D1D] border border-[#7F1D1D] font-pixel text-[9px]">
-                2+ CLASH
-              </span>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#555552]">
+        <span>Drag empty slots to paint busy classes • Right-click to erase</span>
+        <span className="flex items-center gap-3">
+          <span className="flex items-center gap-1">
+            <span className="w-3 h-3 rounded-[2px] border border-[#111111] lab-hatch inline-block" />
+            Hatched = Lab
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="w-3 h-3 rounded-[2px] border border-dashed border-[#059669] bg-[#ECFDF5] inline-block" />
+            Dashed = Best slot
+          </span>
+        </span>
+      </div>
+    </div>
+  );
+
+  const renderOverlayView = () => (
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-bold">
+          Team availability across {requiredCount} required members
+        </span>
+        <span className="text-[11px] text-[#555552]">Click any slot to inspect details</span>
+      </div>
+
+      <div className="overflow-x-auto nb-scroll">
+        <div className="min-w-[600px] border-2 border-[#111111] rounded-[5px] overflow-hidden bg-[#FFFFFF]">
+          <div className="grid grid-cols-[54px_repeat(6,minmax(0,1fr))] bg-[#F0EFEA] border-b-2 border-[#111111]">
+            <div className="py-2 text-center text-[10px] font-semibold text-[#555552]">
+              TIME
             </div>
+            {DAYS.map((day) => (
+              <div
+                key={day}
+                className="py-2 text-center font-display text-xs font-bold border-l border-[#E5E4DE]"
+              >
+                {day}
+              </div>
+            ))}
           </div>
 
-          <div className="overflow-x-auto pixel-scroll">
-            <div className="min-w-[520px] grid grid-cols-[50px_repeat(6,minmax(0,1fr))] gap-1">
-              <div />
-              {DAYS.map((day) => (
-                <div
-                  key={day}
-                  className="py-1 text-center font-pixel text-[10px] bg-[#ECE5D5] border-2 border-[#1A1A1F]"
-                >
-                  {day}
+          <div className="grid grid-cols-[54px_repeat(6,minmax(0,1fr))]">
+            {HOURS.map((hour) => (
+              <div key={hour} className="contents">
+                <div className="h-[40px] pr-2 pt-2 text-right font-mono-num text-[11px] text-[#555552] border-b border-[#E5E4DE]">
+                  {formatHourShort(hour)}
                 </div>
-              ))}
+                {DAYS.map((day) => {
+                  const cell = heatmapMap.get(`${day}-${hour}`)!;
+                  const selected = isSelectedHour(day, hour);
+                  let cls = 'bg-[#FFFFFF] text-[#555552]';
+                  if (cell.allFree) cls = 'bg-[#ECFDF5] text-[#065F46]';
+                  else if (cell.almostFree) cls = 'bg-[#FEFCE8] text-[#854D0E]';
 
-              {HOURS.map((hour) => (
-                <div key={hour} className="contents">
-                  <div className="flex items-center justify-end pr-1.5 text-[10px] font-bold text-[#52504A]">
-                    {formatHourShort(hour)}
-                  </div>
-                  {DAYS.map((day) => {
-                    const cell = heatmapMap.get(`${day}-${hour}`)!;
-                    const selected = isCellInSelectedWindow(day, hour);
-
-                    let style = 'bg-[#FEE2E2] text-[#7F1D1D] border-2 border-[#7F1D1D]';
-                    if (cell.allFree) {
-                      style = 'bg-[#DCFCE7] text-[#14532D] border-2 border-[#1A1A1F]';
-                    } else if (cell.almostFree) {
-                      style = 'bg-[#FFEDD5] text-[#7C2D12] border-2 border-dashed border-[#9A3412]';
-                    }
-
-                    return (
-                      <button
-                        key={`${day}-${hour}`}
-                        type="button"
-                        onClick={() =>
-                          onSelectWindow({
-                            day,
-                            startHour: Math.min(hour, 19 - duration) as HourSlot,
-                          })
-                        }
-                        title={
-                          cell.allFree
-                            ? `${day} ${formatHourShort(hour)}: All ${cell.requiredCount} required members free`
-                            : cell.almostFree
-                              ? `${day} ${formatHourShort(hour)}: Only ${cell.singleBlockerName} busy (${cell.singleBlockerType})`
-                              : `${day} ${formatHourShort(hour)}: ${cell.freeCount}/${cell.requiredCount} free`
-                        }
-                        className={`${rowHeight} px-1 flex items-center justify-center gap-1 cursor-pointer font-pixel text-[10px] ${style} ${
-                          selected ? 'ring-3 ring-[#6D28D9] ring-offset-1' : ''
-                        }`}
-                      >
-                        {cell.allFree ? (
-                          <IconCheckDouble width={11} height={11} />
-                        ) : cell.almostFree ? (
-                          <IconFlag width={11} height={11} />
-                        ) : (
-                          <IconClose width={10} height={10} />
-                        )}
-                        <span>
+                  return (
+                    <button
+                      key={`${day}-${hour}`}
+                      type="button"
+                      onClick={() =>
+                        onSelectWindow({
+                          day,
+                          startHour: Math.min(hour, 19 - duration) as HourSlot,
+                        })
+                      }
+                      title={
+                        cell.allFree
+                          ? `${day} ${formatHourShort(hour)}: All ${cell.requiredCount} free`
+                          : cell.almostFree
+                            ? `${day} ${formatHourShort(hour)}: Only ${cell.singleBlockerName} busy (${cell.singleBlockerType})`
+                            : `${day} ${formatHourShort(hour)}: ${cell.freeCount}/${cell.requiredCount} free`
+                      }
+                      className={`cal-cell h-[40px] flex items-center justify-center gap-1 text-[11px] font-semibold ${cls} ${
+                        selected ? 'cal-selected' : ''
+                      }`}
+                    >
+                      {cell.allFree ? (
+                        <>
+                          <IconCheck size={12} />
+                          <span>All free</span>
+                        </>
+                      ) : cell.almostFree ? (
+                        <>
+                          <IconFlag size={11} />
+                          <span>
+                            {cell.freeCount}/{cell.requiredCount}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="opacity-60 font-mono-num">
                           {cell.freeCount}/{cell.requiredCount}
                         </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
           </div>
         </div>
-      ) : null}
-    </OsWindow>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#555552]">
+        <span className="nb-pill bg-[#ECFDF5] text-[#065F46] border-[#059669]">All free</span>
+        <span className="nb-pill bg-[#FEFCE8] text-[#854D0E] border-[#CA8A04]">1 clash (Near)</span>
+        <span className="nb-pill bg-[#FFFFFF] text-[#555552]">2+ clashes</span>
+      </div>
+    </div>
   );
+
+  return <main className="min-w-0">{viewMode === 'edit' ? renderEventBlocksView() : renderOverlayView()}</main>;
 }

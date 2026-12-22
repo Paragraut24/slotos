@@ -41,3 +41,15 @@ Built the complete **SlotOS v1.0** client-only React + TypeScript application (`
 - `npm run build` (`vite build`) compiled 1,501 modules into `dist/`.
 - Unit tests were written in `src/engine/__tests__/scheduler.test.ts` (not executed, per the rule not to run/test the app unless explicitly asked).
 - **Files over 300 lines (flagged for optional future splitting):** `src/engine/scheduler.ts` (387), `src/hooks/useScheduleStore.ts` (375), `src/components/modals/AiImportModal.tsx` (370), `src/components/app/ScheduleGrid.tsx` (320).
+
+---
+
+## Redesign Update — Monochrome + Mint Neo-Brutalist Google Calendar UI
+
+- **Why:** User feedback flagged the initial pixel-OS UI and bright multi-color concepts as confusing and overly colorful.
+- **What Changed:**
+  - Replaced `pixel-retroui` and `pixelarticons` with custom inline 2px SVG icons (`src/components/ui/Icons.tsx`), `Modal.tsx`, and `StaminaBar.tsx`.
+  - Applied the **Monochrome + Mint** Neo-Brutalist palette (`#FAF9F6` canvas, `#FFFFFF` panels, `#111111` 2px borders + offset shadows, single `#059669` Emerald accent) with `Space Grotesk`, `Inter`, and `JetBrains Mono`.
+  - Rebuilt the workspace into a familiar **Google Calendar** layout: `Schedule` (default, soft left-accented event blocks with dashed **Best Team Slot** overlay), `Find a Time` (team overlap grid), **Team Calendars** sidebar checkboxes (Uncheck = What-If optional), and right drawer (`Best` / `Near` / `Details`).
+  - Updated `OnboardingModal.tsx`, `LandingPage.tsx`, `AiImportModal.tsx`, and `ShareExportModal.tsx` to match the new layout and palette.
+- **Preserved:** All deterministic scheduling/fatigue math, demo squad, offline parser, Gemini 3.8 Flash Interactions importer, `lz-string` URL sharing, and `.ics` export remain untouched.

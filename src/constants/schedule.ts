@@ -34,13 +34,26 @@ export const STORAGE_KEY = 'slotos:state:v1';
 export const SESSION_GEMINI_KEY = 'slotos:gemini_key';
 
 export const MEMBER_COLORS: string[] = [
-  '#2B5B84',
-  '#2B9348',
-  '#C2410C',
-  '#6D28D9',
-  '#0F766E',
-  '#B45309',
+  '#2563EB',
+  '#0D9488',
+  '#D97706',
+  '#7C3AED',
+  '#DC2626',
+  '#4F46E5',
 ];
+
+const MEMBER_TINTS: Record<string, string> = {
+  '#2563EB': '#EFF6FF',
+  '#0D9488': '#F0FDFA',
+  '#D97706': '#FFFBEB',
+  '#7C3AED': '#F5F3FF',
+  '#DC2626': '#FEF2F2',
+  '#4F46E5': '#EEF2FF',
+};
+
+export function getMemberTint(color: string): string {
+  return MEMBER_TINTS[color.toUpperCase()] ?? MEMBER_TINTS[color] ?? '#F0EFEA';
+}
 
 export const FATIGUE_WEIGHTS = {
   BASE_SCORE: 100,

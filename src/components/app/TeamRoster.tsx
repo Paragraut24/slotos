@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Button } from 'pixel-retroui';
 import {
   DAYS,
   MAX_MEMBERS,
@@ -7,26 +6,29 @@ import {
   countMemberBusy,
 } from '../../constants/schedule';
 import type { DayKey, TeamMember } from '../../types/schedule';
-import { OsWindow } from '../ui/OsWindow';
 import {
   IconCopy,
+  IconEdit,
+  IconPlus,
+  IconSparkles,
   IconTrash,
   IconUserMinus,
   IconUserPlus,
-  IconUsers,
-} from '../ui/PixelIcons';
+} from '../ui/Icons';
 
 interface TeamRosterProps {
   members: TeamMember[];
   activeMemberId: string;
   optionalMemberIds: string[];
   onSelectMember: (id: string) => void;
+  onEditMemberSchedule: (id: string) => void;
   onAddMember: () => void;
   onRemoveMember: (id: string) => void;
   onRenameMember: (id: string, name: string) => void;
   onToggleOptional: (id: string) => void;
   onCopyDay: (memberId: string, sourceDay: DayKey, targetDays: DayKey[]) => void;
   onClearMember: (memberId: string) => void;
+  onOpenAiImport: () => void;
 }
 
 export function TeamRoster({
@@ -34,12 +36,14 @@ export function TeamRoster({
   activeMemberId,
   optionalMemberIds,
   onSelectMember,
+  onEditMemberSchedule,
   onAddMember,
   onRemoveMember,
   onRenameMember,
   onToggleOptional,
   onCopyDay,
   onClearMember,
+  onOpenAiImport,
 }: TeamRosterProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState('');
@@ -61,161 +65,170 @@ export function TeamRoster({
     setEditingId(null);
   };
 
-  const handleCopyAllWeekdays = () => {
+  const handleCopyWeekdays = () => {
     const targets = DAYS.filter((d) => d !== copySourceDay && d !== 'Sat');
     onCopyDay(activeMember.id, copySourceDay, targets);
   };
 
   return (
-    <OsWindow
-      title={`TEAM_ROSTER (${members.length}/${MAX_MEMBERS})`}
-      icon={<IconUsers width={16} height={16} />}
-      className="h-full"
-      bodyClassName="p-3 flex flex-col gap-3 overflow-y-auto pixel-scroll"
-      rightSlot={
-        <button
-          type="button"
-          onClick={onAddMember}
-          disabled={members.length >= MAX_MEMBERS}
-          title="Add team member (max 6)"
-          className="px-1.5 py-0.5 bg-[#FFFDF7] text-[#1A1A1F] border-2 border-[#1A1A1F] font-pixel text-[10px] flex items-center gap-1 cursor-pointer disabled:opacity-45"
-        >
-          <IconUserPlus width={12} height={12} />
-          ADD
-        </button>
-      }
-    >
-      <div className="p-2 bg-[#ECE5D5] border-2 border-[#1A1A1F] text-[11px] text-[#52504A] leading-snug">
-        Pick a member below to edit their classes. <strong>REQ</strong> = required,{' '}
-        <strong>OPT</strong> = What-If optional.
-      </div>
+    <aside className="flex flex-col gap-3">
+      <button
+        type="button"
+        onClick={() => onEditMemberSchedule(activeMember.id)}
+        className="nb-btn nb-btn-primary w-full py-2.5 px-3 text-xs flex items-center justify-center gap-2"
+      >
+        <IconPlus size={15} />
+        <span>Mark Busy Slot</span>
+      </button>
 
-      <div className="flex flex-col gap-2">
-        {members.map((member) => {
-          const isActive = member.id === activeMember.id;
-          const isOptional = optSet.has(member.id);
-          const { lecture, lab } = countMemberBusy(member);
-          const canMakeOptional = isOptional || requiredCount > 1;
+      <button
+        type="button"
+        onClick={onOpenAiImport}
+        className="nb-btn w-full py-2 px-3 text-xs flex items-center justify-center gap-2"
+      >
+        <IconSparkles size={14} />
+        <span>Import Timetable</span>
+      </button>
 
-          return (
-            <div
-              key={member.id}
-              onClick={() => onSelectMember(member.id)}
-              className={`p-2.5 border-2 border-[#1A1A1F] cursor-pointer transition-colors ${
-                isActive
-                  ? 'bg-[#EDE9FE] shadow-[3px_3px_0_#1A1A1F]'
-                  : 'bg-[#FFFDF7] hover:bg-[#ECE5D5]'
-              }`}
+      <div className="nb-subpanel p-3 flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-display text-xs font-bold uppercase tracking-wider">
+            Team Calendars
+          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="text-[11px] text-[#555552]">
+              {requiredCount}/{members.length} req
+            </span>
+            <button
+              type="button"
+              onClick={onAddMember}
+              disabled={members.length >= MAX_MEMBERS}
+              title="Add teammate (max 6)"
+              className="p-1 rounded-[4px] border border-[#111111] bg-[#F0EFEA] hover:bg-[#E5E4DE] cursor-pointer disabled:opacity-40"
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0 flex-1">
-                  <span
-                    className="w-3.5 h-3.5 shrink-0 border-2 border-[#1A1A1F]"
-                    style={{ backgroundColor: member.color }}
-                  />
-                  {editingId === member.id ? (
-                    <input
-                      autoFocus
-                      value={draftName}
-                      maxLength={24}
-                      onClick={(e) => e.stopPropagation()}
-                      onChange={(e) => setDraftName(e.target.value)}
-                      onBlur={() => commitRename(member.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') commitRename(member.id);
-                        if (e.key === 'Escape') setEditingId(null);
-                      }}
-                      className="w-full px-1.5 py-0.5 text-xs font-bold bg-[#FFFDF7] border-2 border-[#1A1A1F]"
-                    />
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelectMember(member.id);
-                      }}
-                      onDoubleClick={(e) => {
-                        e.stopPropagation();
-                        startRename(member);
-                      }}
-                      title="Double-click to rename"
-                      className="text-left text-xs font-bold truncate cursor-pointer"
-                    >
-                      {member.name}
-                    </button>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    disabled={!canMakeOptional}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onToggleOptional(member.id);
-                    }}
-                    title={
-                      isOptional
-                        ? 'Optional in What-If simulation (click to require)'
-                        : 'Required member (click to mark optional)'
-                    }
-                    className={`px-1.5 py-0.5 font-pixel text-[9px] border border-[#1A1A1F] cursor-pointer disabled:opacity-40 ${
-                      isOptional
-                        ? 'bg-[#FEF9C3] text-[#713F12]'
-                        : 'bg-[#DCFCE7] text-[#14532D]'
-                    }`}
-                  >
-                    {isOptional ? 'OPT' : 'REQ'}
-                  </button>
-
-                  {members.length > MIN_MEMBERS ? (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onRemoveMember(member.id);
-                      }}
-                      title={`Remove ${member.name}`}
-                      className="p-0.5 text-[#7F1D1D] hover:bg-[#FEE2E2] border border-transparent hover:border-[#1A1A1F] cursor-pointer"
-                    >
-                      <IconUserMinus width={13} height={13} />
-                    </button>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="mt-1.5 flex items-center justify-between text-[11px] text-[#52504A]">
-                <span>
-                  <strong className="text-[#1E3A8A]">{lecture} Lec</strong> •{' '}
-                  <strong className="text-[#7C2D12]">{lab} Lab</strong>
-                </span>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    startRename(member);
-                  }}
-                  className="text-[10px] underline hover:text-[#1A1A1F] cursor-pointer"
-                >
-                  Rename
-                </button>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="mt-auto pt-3 border-t-2 border-dashed border-[#CFC6B2] flex flex-col gap-2">
-        <div className="font-pixel text-[10px] text-[#52504A]">
-          QUICK TOOLS: {activeMember.name.toUpperCase()}
+              <IconUserPlus size={13} />
+            </button>
+          </div>
         </div>
 
+        <div className="flex flex-col gap-1">
+          {members.map((member) => {
+            const isActive = member.id === activeMember.id;
+            const isOptional = optSet.has(member.id);
+            const { lecture, lab } = countMemberBusy(member);
+            const canToggle = isOptional || requiredCount > 1;
+
+            return (
+              <div
+                key={member.id}
+                className={`p-1.5 rounded-[5px] border transition-colors ${
+                  isActive
+                    ? 'bg-[#F0EFEA] border-[#111111]'
+                    : 'bg-[#FFFFFF] border-transparent hover:bg-[#F5F4F0]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1.5">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <input
+                      type="checkbox"
+                      checked={!isOptional}
+                      disabled={!canToggle}
+                      onChange={() => onToggleOptional(member.id)}
+                      title={
+                        isOptional
+                          ? 'Unchecked = Optional (click to require)'
+                          : 'Checked = Required (click to make optional)'
+                      }
+                      className="w-4 h-4 cursor-pointer shrink-0 disabled:opacity-40"
+                      style={{ accentColor: member.color }}
+                    />
+                    {editingId === member.id ? (
+                      <input
+                        autoFocus
+                        value={draftName}
+                        maxLength={24}
+                        onChange={(e) => setDraftName(e.target.value)}
+                        onBlur={() => commitRename(member.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') commitRename(member.id);
+                          if (e.key === 'Escape') setEditingId(null);
+                        }}
+                        className="w-full px-1.5 py-0.5 text-xs font-semibold bg-[#FFFFFF] border border-[#111111] rounded-[3px]"
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onSelectMember(member.id)}
+                        onDoubleClick={() => startRename(member)}
+                        title="Click to select, double-click to rename"
+                        className={`text-left text-xs font-semibold truncate cursor-pointer ${
+                          isOptional ? 'line-through text-[#555552]' : 'text-[#111111]'
+                        }`}
+                      >
+                        {member.name}
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onEditMemberSchedule(member.id)}
+                      className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-[3px] border cursor-pointer ${
+                        isActive
+                          ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
+                          : 'bg-[#FFFFFF] text-[#555552] border-[#E5E4DE] hover:border-[#111111]'
+                      }`}
+                    >
+                      {isActive ? 'Active' : 'View'}
+                    </button>
+                    {members.length > MIN_MEMBERS ? (
+                      <button
+                        type="button"
+                        onClick={() => onRemoveMember(member.id)}
+                        title={`Remove ${member.name}`}
+                        className="p-0.5 text-[#555552] hover:text-[#991B1B] cursor-pointer"
+                      >
+                        <IconUserMinus size={13} />
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div className="pl-6 mt-0.5 flex items-center justify-between text-[10px] text-[#555552]">
+                  <span>
+                    {lecture} Lec • {lab} Lab
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => startRename(member)}
+                    title="Rename member"
+                    className="flex items-center gap-0.5 hover:text-[#111111] cursor-pointer"
+                  >
+                    <IconEdit size={10} />
+                    <span>Rename</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="pt-2 border-t border-[#E5E4DE] text-[11px] text-[#555552]">
+          Uncheck a teammate to simulate optional attendance.
+        </div>
+      </div>
+
+      <div className="nb-subpanel p-3 flex flex-col gap-2">
+        <div className="text-[11px] font-bold truncate">
+          Tools: {activeMember.name}
+        </div>
         <div className="flex items-center gap-1.5">
           <select
             aria-label="Source day to copy"
             value={copySourceDay}
             onChange={(e) => setCopySourceDay(e.target.value as DayKey)}
-            className="px-2 py-1 text-xs bg-[#FFFDF7] border-2 border-[#1A1A1F] font-mono-body"
+            className="nb-input py-1 px-1.5 text-[11px]"
           >
             {DAYS.map((d) => (
               <option key={d} value={d}>
@@ -223,31 +236,24 @@ export function TeamRoster({
               </option>
             ))}
           </select>
-          <Button
-            bg="#ECE5D5"
-            textColor="#1A1A1F"
-            borderColor="#1A1A1F"
-            shadow="#1A1A1F"
-            onClick={handleCopyAllWeekdays}
-            className="flex-1 font-pixel text-[10px] py-1 px-2 flex items-center justify-center gap-1"
+          <button
+            type="button"
+            onClick={handleCopyWeekdays}
+            className="nb-btn flex-1 py-1 px-2 text-[11px] flex items-center justify-center gap-1"
           >
-            <IconCopy width={12} height={12} />
-            <span>COPY TO MON-FRI</span>
-          </Button>
+            <IconCopy size={12} />
+            <span>Copy Mon-Fri</span>
+          </button>
         </div>
-
-        <Button
-          bg="#FEE2E2"
-          textColor="#7F1D1D"
-          borderColor="#1A1A1F"
-          shadow="#1A1A1F"
+        <button
+          type="button"
           onClick={() => onClearMember(activeMember.id)}
-          className="w-full font-pixel text-[10px] py-1.5 flex items-center justify-center gap-1.5"
+          className="nb-btn w-full py-1 px-2 text-[11px] text-[#991B1B] flex items-center justify-center gap-1"
         >
-          <IconTrash width={12} height={12} />
-          <span>CLEAR {activeMember.name.toUpperCase()} GRID</span>
-        </Button>
+          <IconTrash size={12} />
+          <span>Clear {activeMember.name}</span>
+        </button>
       </div>
-    </OsWindow>
+    </aside>
   );
 }
