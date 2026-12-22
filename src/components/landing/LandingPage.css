@@ -1,0 +1,245 @@
+.landing {
+  --mint: #59d9aa;
+  --gutter: clamp(16px, 3vw, 72px);
+  --bar-height: clamp(64px, 5.2vw, 80px);
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.landing-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  min-height: var(--bar-height);
+  padding: 8px var(--gutter);
+  background: var(--surface);
+}
+
+.landing-button, .landing-link {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.landing-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  min-height: 44px;
+  color: var(--ink);
+  background: var(--mint);
+  border: 1px solid var(--ink);
+  border-radius: 100px;
+  transition: background-color 150ms, color 150ms;
+}
+
+.landing-button:hover, .skate-control:hover {
+  background: #85e7c2;
+  color: var(--ink);
+}
+
+.landing-link {
+  text-underline-offset: 5px;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+}
+
+.landing-link:hover, .landing-actions .landing-link {
+  text-decoration-color: currentColor;
+}
+
+.landing :is(a, button):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.landing-hero {
+  color: var(--surface);
+  background: var(--ink);
+  padding: 2.6vw var(--gutter) 0;
+  overflow: clip;
+}
+
+.landing-hero h1 {
+  color: var(--mint);
+  font-size: 13vw;
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.065em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.landing-scene {
+  display: grid;
+  grid-template-columns: max(32%, 288px) 1fr;
+  padding-top: 1.6vw;
+}
+
+.landing-intro {
+  align-self: start;
+  padding-bottom: 48px;
+}
+
+.landing-tagline {
+  font-size: clamp(30px, 3vw, 64px);
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+  max-width: 14ch;
+  text-wrap: balance;
+}
+
+.landing-description {
+  max-width: 32ch;
+  font-size: clamp(16px, 1.25vw, 24px);
+  margin-top: 16px;
+  line-height: 1.5;
+}
+
+.landing-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.landing-actions .landing-button {
+  min-height: 52px;
+}
+
+.landing-actions .landing-link {
+  padding-block: 12px;
+}
+
+.landing-actions .landing-link:hover {
+  color: #85e7c2;
+}
+
+.skate-stage {
+  --skater-width: clamp(300px, 29vw, 560px);
+  --jump-cycle: 4.6s;
+  position: relative;
+  min-height: clamp(400px, 38vw, 760px);
+}
+
+.skate-track {
+  position: absolute;
+  inset: 0 calc(var(--skater-width) / 2) 0;
+}
+
+.skater {
+  position: absolute;
+  bottom: 3.8vw;
+  width: var(--skater-width);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.skater svg { width: 100%; overflow: visible; }
+.skater-hop { animation: skate-hop var(--jump-cycle) infinite; transform-origin: 170px 365px; }
+.skater-head { animation: skate-nod var(--jump-cycle) infinite; transform-origin: 170px 170px; }
+.skater-eye { animation: skate-blink 3.7s infinite; transform-origin: 205px 104px; }
+.skater-board { animation: skate-flip var(--jump-cycle) infinite; transform-origin: 170px 375px; }
+.skater-back-leg, .skater-front-leg { animation: skate-kick var(--jump-cycle) infinite; }
+.skater-back-leg { --kick: 45deg; transform-origin: 151px 267px; }
+.skater-front-leg { --kick: -53deg; transform-origin: 197px 267px; }
+.skate-stage[data-paused="true"] g { animation-play-state: paused; }
+
+@keyframes skate-hop {
+  0%, 21%, 49%, 100% { transform: translateY(0); }
+  25%, 45% { transform: scaleY(0.91); }
+  34% { transform: translateY(-85px) rotate(-4deg); }
+}
+
+@keyframes skate-nod {
+  0%, 50%, 100% { transform: rotate(0); }
+  25%, 80% { transform: rotate(4deg); }
+  36% { transform: rotate(-5deg); }
+}
+
+@keyframes skate-blink {
+  0%, 60%, 64%, 100% { transform: scaleY(1); }
+  62% { transform: scaleY(0.06); }
+}
+
+@keyframes skate-kick {
+  0%, 26%, 43%, 100% { transform: rotate(0); }
+  33%, 36% { transform: rotate(var(--kick)); }
+}
+
+@keyframes skate-flip {
+  0%, 27%, 43%, 100% { transform: translateY(0); }
+  32% { transform: translateY(-18px) rotate(-10deg); }
+  38% { transform: translateY(-12px) rotate(7deg); }
+}
+
+.skate-control {
+  position: absolute;
+  bottom: 16px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  cursor: pointer;
+}
+
+.skate-control .pause { width: 12px; height: 15px; border-inline: 4px solid; }
+.skate-control .play {
+  border-block: 8px solid transparent;
+  border-left: 13px solid;
+  margin-left: 3px;
+}
+
+.landing-guide {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(32px, 6vw, 104px);
+  padding: clamp(48px, 6vw, 104px) max(var(--gutter), (100% - 1280px) / 2);
+  scroll-margin-top: var(--bar-height);
+  background: var(--accent-soft);
+}
+
+.landing-step {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid;
+  border-radius: 50%;
+}
+
+.landing-footer { padding: 32px var(--gutter); }
+
+@media (max-width: 800px) {
+  .landing-guide { grid-template-columns: minmax(0, 1fr); }
+  .landing-hero { padding-top: 24px; }
+  .landing-hero h1 { font-size: 12.5vw; }
+  .landing-scene { padding-top: 24px; grid-template-columns: 1fr; }
+  .landing-intro { padding-bottom: 0; }
+  .landing-tagline { max-width: 24ch; }
+  .landing-description { max-width: 44ch; margin-top: 8px; }
+  .landing-actions { flex-flow: row wrap; align-items: center; gap: 0 24px; margin-top: 16px; }
+  .landing-actions .landing-button { min-height: 44px; }
+  .skate-stage {
+    --skater-width: min(68vw, 290px);
+    /* Allow the full jump and lean to clear the actions above the track. */
+    min-height: calc(var(--skater-width) * 1.5 + 24px);
+  }
+  .skater { bottom: 24px; }
+  .skate-control { right: -4px; bottom: 8px; }
+  .landing-footer { display: grid; grid-template-columns: 1fr 1fr; font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skater g { animation: none; }
+  .skate-control { display: none; }
+}
