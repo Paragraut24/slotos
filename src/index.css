@@ -1,0 +1,126 @@
+@import "tailwindcss";
+@import "pixel-retroui/dist/index.css";
+
+:root {
+  --bg-desktop: #f2ece0;
+  --bg-window: #fffdf7;
+  --bg-sunken: #ece5d5;
+  --titlebar-active: #2b5b84;
+  --titlebar-inactive: #e4dcc8;
+  --ink: #1a1a1f;
+  --ink-muted: #52504a;
+  --optimal: #2b9348;
+  --optimal-tint: #dcfce7;
+  --good: #16a34a;
+  --good-tint: #ecfccb;
+  --fatiguing: #ca8a04;
+  --fatiguing-tint: #fef9c3;
+  --almost: #d97706;
+  --almost-tint: #ffedd5;
+  --lecture: #2563eb;
+  --lecture-tint: #dbeafe;
+  --lab: #c2410c;
+  --lab-tint: #ffedd5;
+  --clash: #b91c1c;
+  --clash-tint: #fee2e2;
+  --selected: #6d28d9;
+  --selected-tint: #ede9fe;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-desktop);
+    color: var(--ink);
+    font-family: "Space Mono", monospace;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  [role="button"]:focus-visible {
+    outline: 3px solid var(--selected);
+    outline-offset: 2px;
+  }
+}
+
+.font-pixel {
+  font-family: "Silkscreen", monospace;
+}
+
+.font-mono-body {
+  font-family: "Space Mono", monospace;
+}
+
+.pixel-grid-bg {
+  background-color: var(--bg-desktop);
+  background-image: radial-gradient(#cfc6b2 1.5px, transparent 1.5px);
+  background-size: 16px 16px;
+}
+
+.pixel-window {
+  background-color: var(--bg-window);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.pixel-window-sm {
+  background-color: var(--bg-window);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.pixel-btn {
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2), background-color 80ms steps(2);
+  cursor: pointer;
+}
+
+.pixel-btn:hover:not(:disabled) {
+  filter: brightness(0.97);
+}
+
+.pixel-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.pixel-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.lab-stripe {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #ffedd5,
+    #ffedd5 5px,
+    #fed7aa 5px,
+    #fed7aa 10px
+  );
+}
+
+.pixel-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.pixel-scroll::-webkit-scrollbar-track {
+  background: var(--bg-sunken);
+  border-left: 2px solid var(--ink);
+  border-top: 2px solid var(--ink);
+}
+
+.pixel-scroll::-webkit-scrollbar-thumb {
+  background: #b8af99;
+  border: 2px solid var(--ink);
+}
+
+.pixel-scroll::-webkit-scrollbar-thumb:hover {
+  background: #9e947d;
+}
