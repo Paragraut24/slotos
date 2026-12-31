@@ -18,7 +18,7 @@ export function RankedSlotsTab({
 }: RankedSlotsTabProps) {
   if (slots.length === 0) {
     return (
-      <div className="p-3.5 rounded-[5px] border-2 border-dashed border-[#111111] bg-[#FAF9F6] text-xs text-[#555552] leading-relaxed">
+      <div className="p-3.5 rounded-[5px] border-2 border-dashed border-[#111111] bg-neutral-50 text-xs text-neutral-600 leading-relaxed">
         <div className="font-bold text-[#111111] mb-1">No 100% free slots found</div>
         Check the <strong>Near</strong> tab for 1-person near-misses, or switch meeting length to
         1h.
@@ -33,17 +33,17 @@ export function RankedSlotsTab({
           selectedWindow.day === slot.day && selectedWindow.startHour === slot.startHour;
         const pillStyle =
           slot.tier === 'OPTIMAL'
-            ? 'bg-[#ECFDF5] text-[#065F46] border-[#059669]'
+            ? 'status-free'
             : slot.tier === 'GOOD'
-              ? 'bg-[#FEFCE8] text-[#854D0E] border-[#CA8A04]'
-              : 'bg-[#FEF2F2] text-[#991B1B] border-[#DC2626]';
+              ? 'status-near'
+              : 'status-blocked';
 
         return (
           <div
             key={slot.id}
             onClick={() => onSelectSlot(slot)}
             className={`nb-subpanel p-2.5 cursor-pointer transition-colors ${
-              isSelected ? 'cal-selected' : 'hover:bg-[#FAF9F6]'
+              isSelected ? 'cal-selected' : 'hover:bg-neutral-50'
             }`}
           >
             <div className="flex items-start justify-between gap-2">
@@ -51,7 +51,7 @@ export function RankedSlotsTab({
                 <div className="text-xs font-bold truncate">
                   #{index + 1} {slot.day} {formatWindowRange(slot.startHour, slot.endHour)}
                 </div>
-                <div className="text-[11px] text-[#555552] mt-0.5">
+                <div className="text-[11px] text-neutral-600 mt-0.5">
                   {slot.freeCount}/{slot.requiredCount} required free
                 </div>
               </div>
@@ -70,7 +70,7 @@ export function RankedSlotsTab({
                     className={`text-[10px] px-1.5 py-0.5 rounded-[3px] font-medium ${
                       reason.delta >= 0
                         ? 'bg-[#ECFDF5] text-[#065F46]'
-                        : 'bg-[#F0EFEA] text-[#555552]'
+                        : 'bg-neutral-100 text-neutral-600'
                     }`}
                   >
                     {reason.label} {reason.delta >= 0 ? `+${reason.delta}` : reason.delta}
@@ -86,7 +86,7 @@ export function RankedSlotsTab({
                   e.stopPropagation();
                   onQuickExport(slot);
                 }}
-                className="text-[11px] font-semibold px-2 py-0.5 rounded-[4px] border border-[#111111] bg-[#FFFFFF] hover:bg-[#F0EFEA] flex items-center gap-1 cursor-pointer"
+                className="text-[11px] font-semibold px-2 py-0.5 rounded-[4px] border border-[#111111] bg-[#FFFFFF] hover:bg-neutral-100 flex items-center gap-1 cursor-pointer"
               >
                 <IconDownload size={11} />
                 <span>Export</span>

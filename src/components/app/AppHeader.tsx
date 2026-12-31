@@ -59,7 +59,7 @@ export function AppHeader({
           </span>
           <div className="text-left">
             <div className="font-display text-base font-bold leading-none">SlotOS</div>
-            <div className="text-[11px] text-[#555552] hidden sm:block">
+            <div className="text-[11px] text-neutral-600 hidden sm:block">
               Team Meeting &amp; Lab Free-Slot Finder
             </div>
           </div>
@@ -87,7 +87,7 @@ export function AppHeader({
           </div>
 
           <div
-            className="flex items-center p-0.5 bg-[#F0EFEA] border-2 border-[#111111] rounded-[5px]"
+            className="flex items-center p-0.5 bg-neutral-100 border-2 border-[#111111] rounded-[5px]"
             aria-label="Calendar mode"
           >
             <button
@@ -96,7 +96,7 @@ export function AppHeader({
               className={`px-3 py-1 text-xs font-semibold rounded-[3px] cursor-pointer ${
                 viewMode === 'edit'
                   ? 'bg-[#111111] text-[#FFFFFF]'
-                  : 'text-[#555552] hover:text-[#111111]'
+                  : 'text-neutral-600 hover:text-[#111111]'
               }`}
             >
               Schedule
@@ -107,7 +107,7 @@ export function AppHeader({
               className={`px-3 py-1 text-xs font-semibold rounded-[3px] cursor-pointer ${
                 viewMode === 'heatmap'
                   ? 'bg-[#111111] text-[#FFFFFF]'
-                  : 'text-[#555552] hover:text-[#111111]'
+                  : 'text-neutral-600 hover:text-[#111111]'
               }`}
             >
               Find a Time
@@ -146,7 +146,7 @@ export function AppHeader({
           <IconSparkles size={13} />
           <span>Next Best Time</span>
           {bestSlotRankLabel ? (
-            <span className="font-mono-num text-[10px] px-1.5 py-0.5 rounded-[3px] bg-[#065F46]/40 border border-white/25 leading-none">
+            <span className="font-mono-num text-[10px] px-1.5 py-0.5 rounded-[3px] bg-white/50 border border-black/25 leading-none">
               {bestSlotRankLabel}
             </span>
           ) : null}

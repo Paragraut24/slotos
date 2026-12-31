@@ -96,13 +96,13 @@ export function ScheduleGrid({
         <div className="text-xs font-bold flex items-center gap-2">
           <span
             className="w-2.5 h-2.5 rounded-[2px] inline-block"
-            style={{ backgroundColor: activeMember.color }}
+            style={{ backgroundColor: 'var(--accent)' }}
           />
           <span>{activeMember.name}&apos;s weekly classes + best team slot</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-semibold text-[#555552]">Paint:</span>
+          <span className="text-[11px] font-semibold text-neutral-600">Paint:</span>
           {(
             [
               { id: 'lecture', label: 'Lecture', Icon: IconLecture },
@@ -127,14 +127,14 @@ export function ScheduleGrid({
 
       <div className="overflow-x-auto nb-scroll">
         <div className="min-w-[600px] border-2 border-[#111111] rounded-[5px] overflow-hidden bg-[#FFFFFF] select-none">
-          <div className="grid grid-cols-[54px_repeat(6,minmax(0,1fr))] bg-[#F0EFEA] border-b-2 border-[#111111]">
-            <div className="py-2 text-center text-[10px] font-semibold text-[#555552]">
+          <div className="grid grid-cols-[54px_repeat(6,minmax(0,1fr))] bg-neutral-100 border-b-2 border-[#111111]">
+            <div className="py-2 text-center text-[10px] font-semibold text-neutral-600">
               TIME
             </div>
             {DAYS.map((day) => (
               <div
                 key={day}
-                className="py-2 text-center font-display text-xs font-bold border-l border-[#E5E4DE]"
+                className="py-2 text-center font-display text-xs font-bold border-l border-neutral-200"
               >
                 {day}
               </div>
@@ -149,7 +149,7 @@ export function ScheduleGrid({
               {HOURS.map((hour) => (
                 <div
                   key={hour}
-                  className="text-right pr-2 pt-1 font-mono-num text-[11px] text-[#555552] border-b border-[#E5E4DE]"
+                  className="text-right pr-2 pt-1 font-mono-num text-[11px] text-neutral-600 border-b border-neutral-200"
                   style={{ height: ROW_H }}
                 >
                   {formatHourShort(hour)}
@@ -173,7 +173,7 @@ export function ScheduleGrid({
               }
 
               return (
-                <div key={day} className="relative border-l border-[#E5E4DE]">
+                <div key={day} className="relative border-l border-neutral-200">
                   {HOURS.map((hour) => {
                     const status = activeMember.grid[day][hour];
                     return (
@@ -195,7 +195,7 @@ export function ScheduleGrid({
                         onPointerEnter={() => {
                           if (isPainting) onPaintCell(activeMember.id, day, hour, brush);
                         }}
-                        className="border-b border-[#E5E4DE] hover:bg-[#F5F4F0] cursor-crosshair"
+                        className="border-b border-neutral-200 hover:bg-[#ECFDF5] cursor-crosshair"
                         style={{ height: ROW_H }}
                       />
                     );
@@ -213,15 +213,15 @@ export function ScheduleGrid({
                         style={{
                           top: (run.start - 8) * ROW_H + 2,
                           height: len * ROW_H - 4,
-                          backgroundColor: memberTint,
+                          backgroundColor: isLab ? 'var(--muted-bg)' : memberTint,
                           borderLeftWidth: 4,
-                          borderLeftColor: activeMember.color,
+                          borderLeftColor: isLab ? 'var(--muted-ink)' : 'var(--accent)',
                         }}
                       >
                         <div className="text-[11px] font-bold leading-tight truncate">
                           {isLab ? 'Practical Lab' : 'Lecture'}
                         </div>
-                        <div className="text-[10px] font-mono-num text-[#555552]">
+                        <div className="text-[10px] font-mono-num text-neutral-600">
                           {formatHourShort(run.start)}-{formatHourShort(run.end)}
                         </div>
                       </div>
@@ -237,7 +237,7 @@ export function ScheduleGrid({
                       }}
                       className={`absolute left-1 right-1 rounded-[4px] border-2 border-dashed px-1.5 py-0.5 text-left cursor-pointer z-10 overflow-hidden ${
                         isNearBestSlot
-                          ? 'border-[#CA8A04] bg-[#FEFCE8]/95 text-[#854D0E]'
+                          ? 'border-neutral-600 bg-neutral-200/95 text-[#111111]'
                           : 'border-[#059669] bg-[#ECFDF5]/95 text-[#065F46]'
                       }`}
                       style={{
@@ -267,7 +267,7 @@ export function ScheduleGrid({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#555552]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-600">
         <span>Drag empty slots to paint busy classes • Right-click to erase</span>
         <span className="flex items-center gap-3">
           <span className="flex items-center gap-1">
@@ -289,19 +289,19 @@ export function ScheduleGrid({
         <span className="text-xs font-bold">
           Team availability across {requiredCount} required members
         </span>
-        <span className="text-[11px] text-[#555552]">Click any slot to inspect details</span>
+        <span className="text-[11px] text-neutral-600">Click any slot to inspect details</span>
       </div>
 
       <div className="overflow-x-auto nb-scroll">
         <div className="min-w-[600px] border-2 border-[#111111] rounded-[5px] overflow-hidden bg-[#FFFFFF]">
-          <div className="grid grid-cols-[54px_repeat(6,minmax(0,1fr))] bg-[#F0EFEA] border-b-2 border-[#111111]">
-            <div className="py-2 text-center text-[10px] font-semibold text-[#555552]">
+          <div className="grid grid-cols-[54px_repeat(6,minmax(0,1fr))] bg-neutral-100 border-b-2 border-[#111111]">
+            <div className="py-2 text-center text-[10px] font-semibold text-neutral-600">
               TIME
             </div>
             {DAYS.map((day) => (
               <div
                 key={day}
-                className="py-2 text-center font-display text-xs font-bold border-l border-[#E5E4DE]"
+                className="py-2 text-center font-display text-xs font-bold border-l border-neutral-200"
               >
                 {day}
               </div>
@@ -311,15 +311,15 @@ export function ScheduleGrid({
           <div className="grid grid-cols-[54px_repeat(6,minmax(0,1fr))]">
             {HOURS.map((hour) => (
               <div key={hour} className="contents">
-                <div className="h-[40px] pr-2 pt-2 text-right font-mono-num text-[11px] text-[#555552] border-b border-[#E5E4DE]">
+                <div className="h-[40px] pr-2 pt-2 text-right font-mono-num text-[11px] text-neutral-600 border-b border-neutral-200">
                   {formatHourShort(hour)}
                 </div>
                 {DAYS.map((day) => {
                   const cell = heatmapMap.get(`${day}-${hour}`)!;
                   const selected = isSelectedHour(day, hour);
-                  let cls = 'bg-[#FFFFFF] text-[#555552]';
-                  if (cell.allFree) cls = 'bg-[#ECFDF5] text-[#065F46]';
-                  else if (cell.almostFree) cls = 'bg-[#FEFCE8] text-[#854D0E]';
+                  let cls = 'bg-[#FFFFFF] text-neutral-600';
+                  if (cell.allFree) cls = 'bg-[#D6F8EA] text-[#065F46]';
+                  else if (cell.almostFree) cls = 'bg-neutral-200 text-[#111111]';
 
                   return (
                     <button
@@ -368,10 +368,10 @@ export function ScheduleGrid({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#555552]">
-        <span className="nb-pill bg-[#ECFDF5] text-[#065F46] border-[#059669]">All free</span>
-        <span className="nb-pill bg-[#FEFCE8] text-[#854D0E] border-[#CA8A04]">1 clash (Near)</span>
-        <span className="nb-pill bg-[#FFFFFF] text-[#555552]">2+ clashes</span>
+      <div className="flex flex-wrap items-center gap-3 text-[11px] text-neutral-600">
+        <span className="nb-pill status-free">All free</span>
+        <span className="nb-pill status-near">1 clash (Near)</span>
+        <span className="nb-pill bg-[#FFFFFF] text-neutral-600">2+ clashes</span>
       </div>
     </div>
   );

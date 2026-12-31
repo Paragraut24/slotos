@@ -355,13 +355,13 @@ export function OnboardingModal({
 
   const cardContent = (
     <div className="bg-[#FFFFFF] border-2 border-[#111111] shadow-[6px_6px_0_#111111] rounded-[6px] overflow-hidden flex flex-col">
-      <header className="flex items-start justify-between gap-2 px-3.5 py-2.5 border-b-2 border-[#111111] bg-[#FAF9F6]">
+      <header className="dialog-heading flex items-start justify-between gap-2 px-3.5 py-2.5 border-b-2 border-[#111111]">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="w-7 h-7 rounded-[5px] border-2 border-[#111111] bg-[#059669] text-[#FFFFFF] flex items-center justify-center shrink-0">
+          <span className="w-7 h-7 rounded-[5px] border-2 border-[#111111] dialog-icon flex items-center justify-center shrink-0">
             <StepIcon size={14} />
           </span>
           <div className="min-w-0">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#059669] truncate">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-white truncate">
               {step.badge}
             </div>
             <h3 className="font-display text-sm font-bold leading-tight truncate">
@@ -394,7 +394,7 @@ export function OnboardingModal({
                   ? 'bg-[#111111] text-[#FFFFFF]'
                   : completedIds[item.id] || idx < stepIdx
                     ? 'bg-[#ECFDF5] text-[#065F46]'
-                    : 'bg-[#F0EFEA] text-[#555552]'
+                    : 'bg-neutral-100 text-neutral-600'
               }`}
             >
               {idx + 1}
@@ -408,8 +408,8 @@ export function OnboardingModal({
           <div
             className={`px-2.5 py-2 rounded-[5px] border-[1.5px] text-xs font-medium flex items-start gap-2 ${
               isDone
-                ? 'bg-[#ECFDF5] border-[#059669] text-[#065F46]'
-                : 'bg-[#FEFCE8] border-[#CA8A04] text-[#854D0E]'
+                ? 'status-free'
+                : 'status-near'
             }`}
           >
             <span className="mt-0.5 shrink-0">
@@ -419,21 +419,21 @@ export function OnboardingModal({
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-1.5 text-[11px]">
-            <div className="p-2 rounded-[4px] bg-[#FAF9F6] border border-[#E5E4DE]">
+            <div className="p-2 rounded-[4px] bg-neutral-50 border border-neutral-200">
               <strong className="block text-[#111111]">1. Team (Left)</strong>
-              <span className="text-[#555552]">Pick or add people</span>
+              <span className="text-neutral-600">Pick or add people</span>
             </div>
-            <div className="p-2 rounded-[4px] bg-[#FAF9F6] border border-[#E5E4DE]">
+            <div className="p-2 rounded-[4px] bg-neutral-50 border border-neutral-200">
               <strong className="block text-[#111111]">2. Grid (Middle)</strong>
-              <span className="text-[#555552]">Paint busy classes</span>
+              <span className="text-neutral-600">Paint busy classes</span>
             </div>
-            <div className="p-2 rounded-[4px] bg-[#FAF9F6] border border-[#E5E4DE]">
+            <div className="p-2 rounded-[4px] bg-neutral-50 border border-neutral-200">
               <strong className="block text-[#111111]">3. Find a Time (Top)</strong>
-              <span className="text-[#555552]">Spot green overlap</span>
+              <span className="text-neutral-600">Spot green overlap</span>
             </div>
-            <div className="p-2 rounded-[4px] bg-[#FAF9F6] border border-[#E5E4DE]">
+            <div className="p-2 rounded-[4px] bg-neutral-50 border border-neutral-200">
               <strong className="block text-[#111111]">4. Results (Right)</strong>
-              <span className="text-[#555552]">Pick best &amp; share</span>
+              <span className="text-neutral-600">Pick best &amp; share</span>
             </div>
           </div>
         )}
@@ -443,7 +443,7 @@ export function OnboardingModal({
             <button
               type="button"
               onClick={close}
-              className="text-[11px] font-medium text-[#555552] underline hover:text-[#111111] cursor-pointer"
+              className="text-[11px] font-medium text-neutral-600 underline hover:text-[#111111] cursor-pointer"
             >
               Skip
             </button>
@@ -539,7 +539,7 @@ export function OnboardingModal({
       />
 
       <div
-        className="fixed z-40 pointer-events-none rounded-[8px] border-[3px] border-[#059669] shadow-[0_0_0_2px_#111111]"
+        className="fixed z-40 pointer-events-none rounded-[8px] border-[3px] border-(--mint) shadow-[0_0_0_2px_#111111]"
         style={{
           left: cutout.left,
           top: cutout.top,

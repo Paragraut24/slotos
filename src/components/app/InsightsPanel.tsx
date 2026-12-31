@@ -50,7 +50,7 @@ export function InsightsPanel({
       data-tour="insights"
       className="nb-subpanel p-3 flex flex-col gap-3 max-h-[600px]"
     >
-      <div className="grid grid-cols-3 gap-1 p-1 rounded-[5px] bg-[#F0EFEA] border-[1.5px] border-[#111111]">
+      <div className="grid grid-cols-3 gap-1 p-1 rounded-[5px] bg-neutral-100 border-[1.5px] border-[#111111]">
         {(
           [
             { key: 'ranked', label: `Best (${rankedSlots.length})` },
@@ -65,7 +65,7 @@ export function InsightsPanel({
             className={`py-1.5 text-[11px] font-bold rounded-[3px] cursor-pointer ${
               activeTab === tab.key
                 ? 'bg-[#111111] text-[#FFFFFF]'
-                : 'text-[#555552] hover:text-[#111111]'
+                : 'text-neutral-600 hover:text-[#111111]'
             }`}
           >
             {tab.label}
@@ -110,7 +110,7 @@ export function InsightsPanel({
         )}
       </div>
 
-      <div className="pt-2.5 border-t border-[#E5E4DE] flex gap-2">
+      <div className="pt-2.5 border-t border-neutral-200 flex gap-2">
         <button
           type="button"
           disabled={!hasExportSlot}

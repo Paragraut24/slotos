@@ -43,10 +43,10 @@ export function Modal({
         className={`w-full ${maxWidthClass} bg-[#FFFFFF] border-2 border-[#111111] shadow-[6px_6px_0_#111111] rounded-[6px] flex flex-col max-h-[88vh] overflow-hidden`}
         onClick={(e) => e.stopPropagation()}
       >
-        <header className="flex items-start justify-between gap-3 px-4 py-3 border-b-2 border-[#111111] bg-[#FAF9F6]">
+        <header className="dialog-heading flex items-start justify-between gap-3 px-4 py-3 border-b-2 border-[#111111]">
           <div className="flex items-center gap-2.5 min-w-0">
             {icon ? (
-              <span className="w-8 h-8 rounded-[5px] border-2 border-[#111111] bg-[#FFFFFF] flex items-center justify-center shrink-0">
+              <span className="w-8 h-8 rounded-[5px] border-2 border-[#111111] dialog-icon flex items-center justify-center shrink-0">
                 {icon}
               </span>
             ) : null}
@@ -55,7 +55,7 @@ export function Modal({
                 {title}
               </h3>
               {subtitle ? (
-                <p className="text-[11px] text-[#555552] truncate mt-0.5">{subtitle}</p>
+                <p className="text-[11px] text-white truncate mt-0.5">{subtitle}</p>
               ) : null}
             </div>
           </div>

@@ -159,8 +159,8 @@ export function AiImportModal({
       maxWidthClass="max-w-2xl"
     >
       <div className="flex flex-col gap-3.5">
-        <div className="p-2.5 bg-[#FAF9F6] border-[1.5px] border-[#111111] rounded-[5px] flex flex-wrap items-center gap-2">
-          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[#555552]">
+        <div className="p-2.5 bg-neutral-50 border-[1.5px] border-[#111111] rounded-[5px] flex flex-wrap items-center gap-2">
+          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-neutral-600">
             <IconLock size={13} />
             Gemini key (session only)
           </span>
@@ -174,20 +174,20 @@ export function AiImportModal({
           <span
             className={`nb-pill ${
               hasGeminiKey
-                ? 'bg-[#ECFDF5] text-[#065F46] border-[#059669]'
-                : 'bg-[#F0EFEA] text-[#555552]'
+                ? 'status-free'
+                : 'bg-neutral-100 text-neutral-600'
             }`}
           >
             {hasGeminiKey ? 'Gemini Ready' : 'Offline Parser'}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-1 p-1 bg-[#F0EFEA] border-[1.5px] border-[#111111] rounded-[5px]">
+        <div className="grid grid-cols-2 gap-1 p-1 bg-neutral-100 border-[1.5px] border-[#111111] rounded-[5px]">
           <button
             type="button"
             onClick={() => setMode('text')}
             className={`py-1.5 text-xs font-semibold rounded-[3px] cursor-pointer ${
-              mode === 'text' ? 'bg-[#111111] text-[#FFFFFF]' : 'text-[#555552]'
+              mode === 'text' ? 'bg-[#111111] text-[#FFFFFF]' : 'text-neutral-600'
             }`}
           >
             Paste Text (No key needed)
@@ -196,7 +196,7 @@ export function AiImportModal({
             type="button"
             onClick={() => setMode('photo')}
             className={`py-1.5 text-xs font-semibold rounded-[3px] cursor-pointer ${
-              mode === 'photo' ? 'bg-[#111111] text-[#FFFFFF]' : 'text-[#555552]'
+              mode === 'photo' ? 'bg-[#111111] text-[#FFFFFF]' : 'text-neutral-600'
             }`}
           >
             Upload Photo (Gemini)
@@ -205,7 +205,7 @@ export function AiImportModal({
 
         {mode === 'text' ? (
           <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between text-[11px] text-[#555552]">
+            <div className="flex items-center justify-between text-[11px] text-neutral-600">
               <span>Example: &quot;Mon/Wed 9-11 OS Lec, Tue 2-4 DBMS Lab&quot;</span>
               <button
                 type="button"
@@ -224,7 +224,7 @@ export function AiImportModal({
             />
           </div>
         ) : (
-          <div className="p-5 border-2 border-dashed border-[#111111] rounded-[5px] bg-[#FAF9F6] flex flex-col items-center gap-3">
+          <div className="p-5 border-2 border-dashed border-[#111111] rounded-[5px] bg-neutral-50 flex flex-col items-center gap-3">
             <label className="cursor-pointer flex flex-col items-center gap-1.5 text-xs">
               <IconUpload size={22} />
               <span className="font-semibold">
@@ -264,7 +264,7 @@ export function AiImportModal({
         ) : null}
 
         {warnings.length > 0 ? (
-          <div className="p-2.5 rounded-[4px] bg-[#FEFCE8] border border-[#CA8A04] text-[11px] text-[#854D0E]">
+          <div className="p-2.5 rounded-[4px] border text-[11px] status-near">
             {warnings.map((w, i) => (
               <div key={i}>{w}</div>
             ))}
@@ -272,7 +272,7 @@ export function AiImportModal({
         ) : null}
 
         {parsedSlots.length > 0 ? (
-          <div className="pt-3 border-t border-[#E5E4DE] flex flex-col gap-2">
+          <div className="pt-3 border-t border-neutral-200 flex flex-col gap-2">
             <div className="text-xs font-bold">
               Review extracted blocks ({parsedSlots.length})
             </div>
@@ -280,28 +280,28 @@ export function AiImportModal({
               {parsedSlots.map((slot, idx) => (
                 <div
                   key={`${slot.day}-${slot.startHour}-${idx}`}
-                  className="px-3 py-1.5 border-b border-[#E5E4DE] flex items-center justify-between text-xs"
+                  className="px-3 py-1.5 border-b border-neutral-200 flex items-center justify-between text-xs"
                 >
                   <span className="flex items-center gap-2 flex-wrap">
                     <strong>{slot.day}</strong>
-                    <span className="font-mono-num text-[11px] text-[#555552]">
+                    <span className="font-mono-num text-[11px] text-neutral-600">
                       {formatWindowRange(slot.startHour, slot.endHour)}
                     </span>
                     <span
                       className={`nb-pill text-[10px] py-0 px-1.5 ${
                         slot.type === 'lab'
-                          ? 'bg-[#FEFCE8] text-[#854D0E] border-[#CA8A04]'
-                          : 'bg-[#F0EFEA] text-[#111111]'
+                          ? 'status-near'
+                          : 'bg-neutral-100 text-[#111111]'
                       }`}
                     >
                       {slot.type === 'lab' ? 'Lab' : 'Lecture'}
                     </span>
-                    {slot.label ? <span className="text-[#555552]">{slot.label}</span> : null}
+                    {slot.label ? <span className="text-neutral-600">{slot.label}</span> : null}
                   </span>
                   <button
                     type="button"
                     onClick={() => setParsedSlots((p) => p.filter((_, i) => i !== idx))}
-                    className="p-1 text-[#555552] hover:text-[#991B1B] cursor-pointer"
+                    className="p-1 text-neutral-600 hover:text-[#991B1B] cursor-pointer"
                   >
                     <IconTrash size={13} />
                   </button>
