@@ -1,0 +1,106 @@
+================================================================================
+CHATGPT CODEX HANDOFF BRIEF — SlotOS Landing Page (Skating Employee Intro)
+================================================================================
+
+1. WHAT I AM WORKING ON
+--------------------------------------------------------------------------------
+Project: SlotOS (https://github.com/Paragraut24/slotos — latest `main` commit f427389)
+Summary: A zero-backend, login-free Team Meeting & Lab Free-Slot Finder built for
+teams of 2-6 students/teammates on a Mon-Sat (8:00 AM - 7:00 PM) weekly grid.
+
+Tech Stack (from package.json):
+- React 19 + TypeScript + Vite 6 + Tailwind CSS v4 (@tailwindcss/vite)
+- Animation: `motion` (`motion/react` v12)
+- Styling System (`src/index.css`): Monochrome + Mint Neo-Brutalism
+  - Background: `#FAF9F6` | Surface: `#FFFFFF` | Muted: `#F0EFEA`
+  - Ink / Borders: `#111111` (2px solid borders + hard offset box-shadows)
+  - Primary Accent: `#059669` (mint) | Soft Accent: `#ECFDF5`
+  - Fonts: `Space Grotesk` (`.font-display`), `Inter`, `JetBrains Mono` (`.font-mono-num`)
+  - Existing CSS classes: `.nb-panel`, `.nb-subpanel`, `.nb-btn`, `.nb-btn-primary`, `.nb-pill`
+
+Current Landing Page (`src/components/landing/LandingPage.tsx`):
+- Header: `SlotOsLogo` + "SlotOS" + "No login • Zero database" pill + `Open App`/`Resume App` button
+- Hero Split:
+  - Left: Badge, headline ("Find the meeting slot nobody dreads."), summary,
+    CTAs ("Try 5-Member Demo Squad", "View Find-a-Time Grid"), and specs
+    ("2-6 teammates", "Mon-Sat 8 AM - 7 PM", "1h / 2h / 3h spans")
+  - Right: `MiniHeatmapDemo` (interactive heatmap preview — MUST stay intact)
+- Bottom Grid: 3 feature cards (Fatigue-Aware Ranking, Almost-Free Negotiator,
+  AI Timetable & Sharing)
+
+
+2. WHAT I WANT YOU TO BUILD
+--------------------------------------------------------------------------------
+Task: Add an interactive, cursor-following skating employee character that
+introduces SlotOS in a dedicated intro stage on the landing page, plus a compact
+3-step "How It Works" strip so new visitors immediately understand the tool.
+
+A. Placement & Layout (`src/components/landing/LandingPage.tsx`)
+- Insert a dedicated horizontal intro stage band immediately below `<header>`
+  inside the main `.nb-panel`, above the existing Hero + `MiniHeatmapDemo` split.
+- Keep the existing Hero copy, CTAs, `MiniHeatmapDemo`, and 3 feature cards intact.
+- Add a compact 3-step "How It Works" strip (either between the hero and feature
+  cards or cleanly below the hero) covering:
+  1. Mark or AI-Import Busy Hours (click/drag Lectures & Labs or paste/upload a timetable)
+  2. Pick Fatigue-Ranked Windows (scores 0-100 stamina, protects lunch, avoids 4h+ streaks)
+  3. Negotiate & Share Instantly (1-click Almost-Free what-if toggle, compressed URL, or .ics)
+
+B. Character Visual (`src/components/landing/SkatingMascot.tsx`)
+- Build as a pure custom inline SVG + `motion/react` component (no external PNG/video).
+- Style: Stylized illustrated office employee matching Monochrome + Mint Neo-Brutalism:
+  - Bold `#111111` ink outlines, crisp `#FFFFFF` shirt, charcoal-black suit coat,
+    tailored grey trousers, `#059669` mint tie & pocket square.
+  - Clean modern hair and glasses, friendly expressive pose.
+  - Riding a dark `#111111` skateboard with `#059669` mint spinning wheels.
+- Stage aesthetic: Use a crisp neo-brutalist bordered stage (a `#111111` dark
+  asphalt/track strip or high-contrast bordered track with subtle grid/lane ticks)
+  that stays cohesive with `#FAF9F6` / `#FFFFFF` / `#111111` / `#059669`.
+
+C. Cursor-Follow & Intro Speech Bubble Behavior
+- Global X tracking: Listen to pointer movement across the landing page container
+  so the skater glides smoothly along the horizontal intro track toward the
+  visitor's cursor X position using `motion/react` spring physics (`useSpring`).
+- Dynamic skating feel:
+  - Flip character orientation left/right to face the direction of travel.
+  - Add subtle velocity-based lean/tilt and rotating wheels while moving.
+  - When the pointer is idle or on touch devices without hover, gently auto-cruise
+    across the track so the intro still feels alive.
+- Accessibility: Use `useReducedMotion()` from `motion/react` to disable continuous
+  gliding/wheel motion and show a clean static posed skater when reduced motion is enabled.
+- Speech bubble ("Introduce the App"):
+  - Render a clean neo-brutalist speech bubble anchored near/above the skater
+    (clamped so it never overflows the stage edges on mobile or desktop).
+  - Cycle through 3 short, punchy intro lines explaining SlotOS (e.g., team slot
+    finder with zero login, fatigue-aware lab/lecture scoring, and 1-click
+    Almost-Free clash resolution + URL/.ics export).
+  - Allow clicking the skater or bubble to cycle to the next tip immediately, and
+    pause auto-rotation while hovered/focused.
+
+
+3. PRODUCT DETAILS THAT MUST REMAIN VISIBLE ON THE LANDING PAGE
+--------------------------------------------------------------------------------
+- Who it is for: Teams of 2-6 students/teammates coordinating Mon-Sat (8 AM - 7 PM).
+- Core problem solved: Finding meeting windows without painful 4h+ streaks,
+  back-to-back labs, or lost lunch breaks.
+- Key differentiators:
+  - Zero login / zero database (URL `#s=` state + `.ics` export)
+  - Explainable Fatigue & Stamina Score (0-100)
+  - Almost-Free (N-1) clash negotiator with 1-click optional teammate toggle
+  - AI Timetable Importer (`@google/genai` screenshot/text) + offline parser
+- Direct CTAs: `Try 5-Member Demo Squad`, `View Find-a-Time Grid`, and `Open App`/`Resume App`.
+
+
+4. TECHNICAL GUARDRAILS & GIT WORKFLOW
+--------------------------------------------------------------------------------
+- Create a new branch first: `git checkout -b feat/landing-skating-mascot`
+- Keep `LandingPageProps` (`hasSavedSession`, `onLaunchApp`, `onLoadDemo`,
+  `onOpenFindTime`) unchanged so `src/App.tsx` requires zero changes.
+- Scope code changes strictly to `src/components/landing/` (`SkatingMascot.tsx`
+  and `LandingPage.tsx`). Do not modify scheduler engine (`src/engine/`) or modals.
+- IMPORTANT: Never use any emoji characters anywhere in code, comments, or UI text.
+- Ensure mobile responsiveness (no horizontal page overflow on 375px viewports).
+- Before committing, run and verify:
+  - `npm run typecheck`
+  - `npm run test`
+  - `npm run build`
+================================================================================
