@@ -173,7 +173,7 @@ export function App() {
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.16 }}
-          className="min-h-screen bg-[#FAF9F6] text-[#111111] p-3 sm:p-4"
+          className="workspace min-h-screen bg-white text-[#111111] p-3 sm:p-4"
         >
           <div className="max-w-[1520px] mx-auto nb-panel p-3.5 sm:p-5 flex flex-col gap-4">
             <AppHeader
@@ -205,7 +205,7 @@ export function App() {
             />
 
             {showTipBar ? (
-              <div className="px-3 py-2 bg-[#FAF9F6] border border-[#E5E4DE] rounded-[5px] flex flex-wrap items-center justify-between gap-2 text-xs text-[#555552]">
+              <div className="px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-[5px] flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-600">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                   <span className="font-semibold text-[#111111] flex items-center gap-1.5">
                     <IconInfo size={13} />
@@ -219,7 +219,7 @@ export function App() {
                   <button
                     type="button"
                     onClick={() => setGuideOpen(true)}
-                    className="font-semibold text-[#059669] underline cursor-pointer"
+                    className="font-semibold text-[#065F46] underline cursor-pointer"
                   >
                     Open guide
                   </button>
@@ -235,7 +235,7 @@ export function App() {
               </div>
             ) : null}
 
-            <div className="lg:hidden grid grid-cols-3 gap-1 p-1 bg-[#F0EFEA] border-2 border-[#111111] rounded-[5px]">
+            <div className="lg:hidden grid grid-cols-3 gap-1 p-1 bg-neutral-100 border-2 border-[#111111] rounded-[5px]">
               {(
                 [
                   { id: 'roster', label: 'Team' },
@@ -250,7 +250,7 @@ export function App() {
                   className={`py-1.5 text-xs font-bold rounded-[3px] cursor-pointer ${
                     mobilePane === pane.id
                       ? 'bg-[#111111] text-[#FFFFFF]'
-                      : 'text-[#555552]'
+                      : 'text-neutral-600'
                   }`}
                 >
                   {pane.label}

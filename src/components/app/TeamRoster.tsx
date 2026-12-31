@@ -96,7 +96,7 @@ export function TeamRoster({
             Team Calendars
           </span>
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] text-[#555552]">
+            <span className="text-[11px] text-neutral-600">
               {requiredCount}/{members.length} req
             </span>
             <button
@@ -104,7 +104,7 @@ export function TeamRoster({
               onClick={onAddMember}
               disabled={members.length >= MAX_MEMBERS}
               title="Add teammate (max 6)"
-              className="p-1 rounded-[4px] border border-[#111111] bg-[#F0EFEA] hover:bg-[#E5E4DE] cursor-pointer disabled:opacity-40"
+              className="p-1 rounded-[4px] border border-[#111111] bg-neutral-100 hover:bg-neutral-200 cursor-pointer disabled:opacity-40"
             >
               <IconUserPlus size={13} />
             </button>
@@ -123,8 +123,8 @@ export function TeamRoster({
                 key={member.id}
                 className={`p-1.5 rounded-[5px] border transition-colors ${
                   isActive
-                    ? 'bg-[#F0EFEA] border-[#111111]'
-                    : 'bg-[#FFFFFF] border-transparent hover:bg-[#F5F4F0]'
+                    ? 'bg-[#D6F8EA] border-[#059669]'
+                    : 'bg-[#FFFFFF] border-transparent hover:bg-[#ECFDF5]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-1.5">
@@ -140,7 +140,7 @@ export function TeamRoster({
                           : 'Checked = Required (click to make optional)'
                       }
                       className="w-4 h-4 cursor-pointer shrink-0 disabled:opacity-40"
-                      style={{ accentColor: member.color }}
+                      style={{ accentColor: 'var(--accent)' }}
                     />
                     {editingId === member.id ? (
                       <input
@@ -162,7 +162,7 @@ export function TeamRoster({
                         onDoubleClick={() => startRename(member)}
                         title="Click to select, double-click to rename"
                         className={`text-left text-xs font-semibold truncate cursor-pointer ${
-                          isOptional ? 'line-through text-[#555552]' : 'text-[#111111]'
+                          isOptional ? 'line-through text-neutral-600' : 'text-[#111111]'
                         }`}
                       >
                         {member.name}
@@ -177,7 +177,7 @@ export function TeamRoster({
                       className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-[3px] border cursor-pointer ${
                         isActive
                           ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]'
-                          : 'bg-[#FFFFFF] text-[#555552] border-[#E5E4DE] hover:border-[#111111]'
+                          : 'bg-[#FFFFFF] text-neutral-600 border-neutral-200 hover:border-[#111111]'
                       }`}
                     >
                       {isActive ? 'Active' : 'View'}
@@ -187,7 +187,7 @@ export function TeamRoster({
                         type="button"
                         onClick={() => onRemoveMember(member.id)}
                         title={`Remove ${member.name}`}
-                        className="p-0.5 text-[#555552] hover:text-[#991B1B] cursor-pointer"
+                        className="p-0.5 text-neutral-600 hover:text-[#991B1B] cursor-pointer"
                       >
                         <IconUserMinus size={13} />
                       </button>
@@ -195,7 +195,7 @@ export function TeamRoster({
                   </div>
                 </div>
 
-                <div className="pl-6 mt-0.5 flex items-center justify-between text-[10px] text-[#555552]">
+                <div className="pl-6 mt-0.5 flex items-center justify-between text-[10px] text-neutral-600">
                   <span>
                     {lecture} Lec • {lab} Lab
                   </span>
@@ -214,7 +214,7 @@ export function TeamRoster({
           })}
         </div>
 
-        <div className="pt-2 border-t border-[#E5E4DE] text-[11px] text-[#555552]">
+        <div className="pt-2 border-t border-neutral-200 text-[11px] text-neutral-600">
           Uncheck a teammate to simulate optional attendance.
         </div>
       </div>

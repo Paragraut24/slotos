@@ -62,7 +62,7 @@ export function ShareExportModal({
             <input
               readOnly
               value={shareUrl}
-              className="nb-input flex-1 bg-[#FAF9F6] font-mono-num text-[11px]"
+              className="nb-input flex-1 bg-neutral-50 font-mono-num text-[11px]"
             />
             <button
               type="button"
@@ -75,14 +75,14 @@ export function ShareExportModal({
           </div>
         </div>
 
-        <div className="pt-3 border-t border-[#E5E4DE] flex flex-col gap-2.5">
+        <div className="pt-3 border-t border-neutral-200 flex flex-col gap-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold flex items-center gap-1.5">
               <IconCalendar size={14} />
               Calendar event &amp; invite message
             </span>
             {activeSlot ? (
-              <span className="nb-pill bg-[#ECFDF5] text-[#065F46] border-[#059669]">
+              <span className="nb-pill status-free">
                 {activeSlot.day} {formatWindowRange(activeSlot.startHour, activeSlot.endHour)}
               </span>
             ) : null}
@@ -101,7 +101,7 @@ export function ShareExportModal({
                 readOnly
                 rows={5}
                 value={inviteText}
-                className="nb-input w-full bg-[#FAF9F6] font-mono-num text-[11px]"
+                className="nb-input w-full bg-neutral-50 font-mono-num text-[11px]"
               />
               <div className="flex flex-wrap justify-end gap-2">
                 <button
@@ -130,7 +130,7 @@ export function ShareExportModal({
               </div>
             </>
           ) : (
-            <div className="p-3 rounded-[5px] bg-[#FEFCE8] border border-[#CA8A04] text-xs text-[#854D0E]">
+            <div className="p-3 rounded-[5px] border text-xs status-near">
               Select a conflict-free or Almost-Free slot first to export an .ics event.
             </div>
           )}

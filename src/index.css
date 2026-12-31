@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --mint: #59d9aa;
   --bg: #faf9f6;
   --surface: #ffffff;
   --muted-bg: #f0efea;
@@ -43,13 +44,67 @@
   }
 }
 
-.font-display {
+.font-display,
+.workspace .font-bold,
+.workspace .nb-btn {
   font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
   letter-spacing: -0.025em;
 }
 
 .font-mono-num {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.workspace {
+  --muted-bg: #f5f5f5;
+  --hover-bg: #e2f9ef;
+  --grid-line: #e5e5e5;
+  --accent-soft: #d6f8ea;
+  --muted-ink: #525252;
+  --stamina-medium: var(--muted-ink);
+  --stamina-low: var(--ink);
+}
+
+.workspace .font-mono-num {
+  font-family: "Inter", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.workspace .nb-btn-primary {
+  background-color: var(--mint);
+  color: var(--ink);
+}
+
+.workspace .nb-btn-primary:hover:not(:disabled) {
+  background-color: #85e7c2;
+}
+
+.workspace .dialog-heading {
+  background-color: var(--ink);
+  color: var(--mint);
+}
+
+.workspace .dialog-icon {
+  background-color: var(--mint);
+  color: var(--ink);
+}
+
+.workspace .status-free {
+  background-color: var(--accent-soft);
+  border-color: var(--free-border);
+  color: var(--free-ink);
+}
+
+.workspace .status-near {
+  background-color: var(--grid-line);
+  border-color: var(--muted-ink);
+  color: var(--ink);
+}
+
+.workspace .status-blocked {
+  background-color: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
 }
 
 .nb-panel {

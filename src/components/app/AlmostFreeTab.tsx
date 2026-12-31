@@ -19,7 +19,7 @@ export function AlmostFreeTab({
 }: AlmostFreeTabProps) {
   if (slots.length === 0) {
     return (
-      <div className="p-3.5 rounded-[5px] border-2 border-dashed border-[#E5E4DE] bg-[#FAF9F6] text-xs text-[#555552]">
+      <div className="p-3.5 rounded-[5px] border-2 border-dashed border-neutral-200 bg-neutral-50 text-xs text-neutral-600">
         No 1-clash near-miss slots found for this meeting length.
       </div>
     );
@@ -27,7 +27,7 @@ export function AlmostFreeTab({
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-[11px] text-[#555552] bg-[#FAF9F6] border border-[#E5E4DE] rounded-[4px] px-2.5 py-1.5">
+      <p className="text-[11px] text-neutral-600 bg-neutral-50 border border-neutral-200 rounded-[4px] px-2.5 py-1.5">
         Ranked by easiest reschedule (Lectures appear ahead of Labs).
       </p>
 
@@ -43,14 +43,14 @@ export function AlmostFreeTab({
             key={slot.id}
             onClick={() => onSelectSlot(slot)}
             className={`nb-subpanel p-2.5 cursor-pointer border-dashed ${
-              isSelected ? 'cal-selected' : 'hover:bg-[#FAF9F6]'
+              isSelected ? 'cal-selected' : 'hover:bg-neutral-50'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold">
                 {slot.day} {formatWindowRange(slot.startHour, slot.endHour)}
               </span>
-              <span className="nb-pill bg-[#FEFCE8] text-[#854D0E] border-[#CA8A04]">
+              <span className="nb-pill status-near">
                 <IconFlag size={10} />
                 <span>
                   {slot.freeCount}/{slot.requiredCount}
@@ -58,7 +58,7 @@ export function AlmostFreeTab({
               </span>
             </div>
 
-            <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-[#555552]">
+            <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-neutral-600">
               <span className="flex items-center gap-1.5 text-[#111111]">
                 {isLab ? <IconLab size={12} /> : <IconLecture size={12} />}
                 <span>

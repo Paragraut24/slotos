@@ -43,16 +43,16 @@ export const MEMBER_COLORS: string[] = [
 ];
 
 const MEMBER_TINTS: Record<string, string> = {
-  '#2563EB': '#EFF6FF',
-  '#0D9488': '#F0FDFA',
-  '#D97706': '#FFFBEB',
-  '#7C3AED': '#F5F3FF',
-  '#DC2626': '#FEF2F2',
-  '#4F46E5': '#EEF2FF',
+  '#2563EB': '#D8F9EB',
+  '#0D9488': '#C5F2E1',
+  '#D97706': '#E6FAF1',
+  '#7C3AED': '#CFF7E9',
+  '#DC2626': '#DDF5EB',
+  '#4F46E5': '#CCEFDF',
 };
 
 export function getMemberTint(color: string): string {
-  return MEMBER_TINTS[color.toUpperCase()] ?? MEMBER_TINTS[color] ?? '#F0EFEA';
+  return MEMBER_TINTS[color.toUpperCase()] ?? MEMBER_TINTS[color] ?? '#D8F9EB';
 }
 
 export const FATIGUE_WEIGHTS = {

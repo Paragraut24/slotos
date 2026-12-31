@@ -1,5 +1,4 @@
 .landing {
-  --mint: #59d9aa;
   --gutter: clamp(16px, 3vw, 72px);
   --bar-height: clamp(64px, 5.2vw, 80px);
   color: var(--ink);
